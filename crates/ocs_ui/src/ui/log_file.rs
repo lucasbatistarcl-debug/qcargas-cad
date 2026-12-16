@@ -118,7 +118,7 @@ pub fn write_line(text: &str) {
             };
             let _ = writeln!(
                 opened,
-                "Open CAD Studio {} ({} {}), started at Unix time {stamp}",
+                "QCargas CAD {} ({} {}), started at Unix time {stamp}",
                 env!("CARGO_PKG_VERSION"),
                 std::env::consts::OS,
                 std::env::consts::ARCH,

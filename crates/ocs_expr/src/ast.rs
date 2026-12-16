@@ -1,4 +1,4 @@
-//! Span-annotated expression AST shared by all Open CAD Studio evaluators.
+//! Span-annotated expression AST shared by all QCargas CAD evaluators.
 
 use std::ops::Range;
 

@@ -13,7 +13,7 @@ use crate::ui::messages::FileOpenMsg;
 
 /// GitHub issues page linked from the help window, so web users can report
 /// missing or broken behavior where it will be seen.
-pub const XREF_ISSUES_URL: &str = "https://github.com/HakanSeven12/OpenCADStudio/issues";
+pub const XREF_ISSUES_URL: &str = "https://github.com/lucasbatistarcl-debug/qcargas-cad/issues";
 
 pub fn view_window(sizing: crate::ui::modal::ModalSizing) -> Element<'static, Message> {
     // Fixed window width: paragraphs wrap against this instead of the

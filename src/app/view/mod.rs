@@ -5757,7 +5757,7 @@ fn start_page_content<'a>(
     shown: StartPanels,
 ) -> Element<'a, Message> {
     let show_recent = shown.recent;
-    let headline = text("Open CAD Studio")
+    let headline = text("QCargas CAD")
         .size(crate::ui::style::start_metrics::HEADLINE)
         .style(start_primary_style);
 
@@ -5788,25 +5788,6 @@ fn start_page_content<'a>(
                     ..Default::default()
                 })
             })
-    };
-
-    // Donate — the prominent call-to-action, using the theme's danger role.
-    let donate_btn = {
-        button(
-            row![
-                crate::ui::icons::themed_danger_text(crate::ui::icons::HEART, 14.0),
-                text(crate::tr!("start", "donate"))
-                    .size(crate::ui::style::start_metrics::ACTION_TEXT),
-            ]
-            .spacing(5)
-            .align_y(iced::Center),
-        )
-        .on_press(Message::Ribbon(RibbonMsg::ToolClick {
-            tool_id: "DONATE".to_string(),
-            event: crate::modules::ModuleEvent::Command("DONATE".to_string()),
-        }))
-        .padding(crate::ui::style::start_metrics::ACTION_PAD)
-        .style(|theme: &Theme, status| start_action_shape(button::danger(theme, status)))
     };
 
     let primary_row = WrapFlow::new(vec![
@@ -5864,13 +5845,11 @@ fn start_page_content<'a>(
             }
         },
         outline_btn(crate::tr!("start", "open-file"), Message::FileOpen(FileOpenMsg::OpenFile)).into(),
-        donate_btn.into(),
     ])
     .spacing_x(crate::ui::style::start_metrics::ACTION_GAP)
     .row_h(48.0)
     .report_natural_width(action_width_out.clone());
 
-    #[cfg_attr(target_arch = "wasm32", allow(unused_mut))]
     let mut secondary_items: Vec<Element<'a, Message>> = vec![
         outline_btn(
             crate::tr!("start", "send-feedback"),
@@ -5884,97 +5863,14 @@ fn start_page_content<'a>(
     ];
     secondary_items
         .push(outline_btn(crate::tr!("action", "plugins"), Message::Plugin(PluginMsg::ManagerOpen)).into());
-    // The web build is already in the browser, so only the desktop offers a
-    // link to the web version.
-    #[cfg(not(target_arch = "wasm32"))]
-    {
-        // Filled with the active theme's primary colour.
-        secondary_items.push(
-            button(text(crate::t!("OCS Web")).size(crate::ui::style::start_metrics::ACTION_TEXT))
-                .on_press(Message::Ribbon(RibbonMsg::ToolClick {
-                    tool_id: "WEBVERSION".to_string(),
-                    event: crate::modules::ModuleEvent::Command("WEBVERSION".to_string()),
-                }))
-                .padding(crate::ui::style::start_metrics::ACTION_PAD)
-                .style(|theme: &Theme, status| start_action_shape(button::primary(theme, status)))
-                .into(),
-        );
-    }
-    #[cfg(target_arch = "wasm32")]
-    secondary_items.push(
-        button(text(crate::t!("OCS Desktop")).size(crate::ui::style::start_metrics::ACTION_TEXT))
-            .on_press(Message::FileOpen(FileOpenMsg::OpenUrl(
-                "https://github.com/HakanSeven12/OpenCADStudio/releases/latest".to_string(),
-            )))
-            .padding(crate::ui::style::start_metrics::ACTION_PAD)
-            .style(|theme: &Theme, status| start_action_shape(button::primary(theme, status)))
-            .into(),
-    );
     let secondary_row = WrapFlow::new(secondary_items)
         .spacing_x(crate::ui::style::start_metrics::ACTION_GAP)
         .row_h(44.0)
         .report_natural_width(action_width_out.clone());
 
-    let reddit_btn = button(
-        row![
-            iced::widget::svg(iced::widget::svg::Handle::from_memory(include_bytes!(
-                "../../../assets/icons/reddit.svg"
-            )))
-            .width(crate::ui::style::start_metrics::ACTION_ICON)
-            .height(crate::ui::style::start_metrics::ACTION_ICON),
-            text("r/OpenCADStudio").size(crate::ui::style::start_metrics::ACTION_TEXT),
-        ]
-        .spacing(7)
-        .align_y(iced::Center),
-    )
-    .on_press(Message::FileOpen(FileOpenMsg::OpenUrl(
-        "https://www.reddit.com/r/OpenCADStudio/".to_string(),
-    )))
-    .padding(crate::ui::style::start_metrics::ACTION_PAD)
-    .style(|theme: &Theme, status| {
-        let pair = match status {
-            button::Status::Hovered => iced::theme::palette::Pair::new(
-                crate::ui::style::chrome::hover(theme),
-                crate::ui::style::chrome::strong(theme),
-            ),
-            _ => iced::theme::palette::Pair::new(
-                crate::ui::style::chrome::panel(theme),
-                crate::ui::style::chrome::text(theme),
-            ),
-        };
-        start_action_shape(button::Style {
-            background: Some(Background::Color(pair.color)),
-            text_color: pair.text,
-            border: Border {
-                color: Color::from_rgb8(255, 69, 0),
-                width: crate::ui::style::kit_metrics::line(),
-                ..Default::default()
-            },
-            ..Default::default()
-        })
-    });
-
-    let sponsors = column![
-        text(crate::tr!("start", "sponsors")).size(crate::ui::style::start_metrics::SECTION_TITLE),
-        mouse_area(
-            container(
-                iced::widget::svg(iced::widget::svg::Handle::from_memory(include_bytes!(
-                    "../../../assets/sponsors/openaec-logo-dark-on-light.svg"
-                )))
-                .width(Fill)
-                .height(iced::Length::Fixed(
-                    crate::ui::style::start_metrics::SPONSOR_H
-                ))
-                .content_fit(iced::ContentFit::Contain),
-            )
-            .width(Fill.max(300.0)),
-        )
-        .interaction(iced::mouse::Interaction::Pointer)
-        .on_press(Message::FileOpen(FileOpenMsg::OpenUrl("https://open-aec.com/".to_string()))),
-    ]
-    .spacing(crate::ui::style::start_metrics::GAP_L)
-    .align_x(iced::alignment::Horizontal::Center)
-    .width(Fill);
+    let credito = text("Versão modificada do Open CAD Studio · GPL-3.0") // projeto original
+        .size(crate::ui::style::text::UI_LARGE)
+        .style(start_muted_style);
 
     let content = column![
         Space::new().height(iced::Length::Fixed(28.0)),
@@ -5984,9 +5880,7 @@ fn start_page_content<'a>(
         Space::new().height(iced::Length::Fixed(crate::ui::style::start_metrics::GAP_L)),
         container(secondary_row).center_x(Fill),
         Space::new().height(iced::Length::Fixed(crate::ui::style::start_metrics::GAP_L)),
-        container(reddit_btn).center_x(Fill),
-        Space::new().height(iced::Length::Fixed(20.0)),
-        sponsors,
+        container(credito).center_x(Fill),
         Space::new().height(iced::Length::Fixed(52.0)),
     ]
     .spacing(0)
@@ -5994,7 +5888,7 @@ fn start_page_content<'a>(
     .height(Fill);
 
     // Collapse side panels one at a time as width shrinks: Tutorials first,
-    // then Discussions, Supporters, and Recent Documents last. Without room
+    // then Discussions, and Recent Documents last. Without room
     // for Recent Documents the page turns into tabs (`compact`).
     let panel_w = 280.0f32;
     const VIDEO_PANEL_PADDING: f32 = 16.0;
@@ -6006,10 +5900,10 @@ fn start_page_content<'a>(
     // Recent Documents in the middle wants room for more than one column.
     let centre = show_recent && shown.recent_centre;
     let recent_min_w = if centre { panel_w * 2.0 } else { panel_w };
-    let panel_widths = [recent_min_w, panel_w, panel_w, panel_w];
+    let panel_widths = [recent_min_w, panel_w, panel_w];
     // A panel hidden in Options takes no room.
-    let mut panel_visible = [show_recent, shown.tutorials, shown.discussions, true];
-    let required_width = |visible: &[bool; 4]| {
+    let mut panel_visible = [show_recent, shown.tutorials, shown.discussions];
+    let required_width = |visible: &[bool; 3]| {
         let visible_panels = visible.iter().filter(|&&shown| shown).count();
         welcome_wide_min
             + panel_widths
@@ -6021,7 +5915,7 @@ fn start_page_content<'a>(
     };
     // Re-measure after every collapse. There are no independent breakpoints:
     // the available width and the panels' preferred widths decide the state.
-    for panel in [1usize, 2, 3, 0] {
+    for panel in [1usize, 2, 0] {
         if required_width(&panel_visible) <= avail {
             break;
         }
@@ -6284,93 +6178,6 @@ fn start_page_content<'a>(
         .into()
     };
 
-    // Right rail: Patreon supporters, fetched at boot. When the list is empty
-    // (no token configured / offline) only the "Support on Patreon" button
-    // shows, so the rail always invites support.
-    let supporters: Element<'a, Message> = {
-        let mut list = column![
-            text(crate::tr!("start", "supporters"))
-                .size(crate::ui::style::start_metrics::SECTION_TITLE),
-            Space::new().height(iced::Length::Fixed(
-                crate::ui::style::start_metrics::SECTION_GAP
-            )),
-        ]
-        .spacing(crate::ui::style::start_metrics::GAP)
-        .padding(iced::Padding {
-            right: 12.0,
-            ..iced::Padding::ZERO
-        })
-        .width(Fill);
-        for (name, cents) in patrons {
-            // Patreon payments are normalized to USD cents while the list is
-            // generated; hand-maintained entries use USD cents as well.
-            let amount = format!("${:.2}", *cents as f64 / 100.0);
-            list = list.push(
-                iced::widget::row![
-                    text(name)
-                        .size(crate::ui::style::text::UI_LARGE)
-                        .style(start_muted_style)
-                        .width(Fill),
-                    text(amount)
-                        .size(crate::ui::style::text::UI_LARGE)
-                        .style(start_muted_style),
-                ]
-                .spacing(crate::ui::style::start_metrics::GAP),
-            );
-        }
-        let support_btn = mouse_area(
-            container(
-                iced::widget::row![
-                    crate::ui::icons::themed_danger_text(crate::ui::icons::HEART, 13.0),
-                    text(crate::tr!("start", "support-on-patreon"))
-                        .size(crate::ui::style::text::UI_LARGE),
-                ]
-                .spacing(crate::ui::style::start_metrics::GAP)
-                .align_y(iced::Center),
-            )
-            .padding(crate::ui::style::start_metrics::TAB_PAD)
-            .width(Fill)
-            .center_x(Fill)
-            .style(|theme: &Theme| {
-                let pair = theme.palette().danger.base;
-                container::Style {
-                    background: Some(Background::Color(pair.color)),
-                    border: Border {
-                        color: Color::TRANSPARENT,
-                        width: 0.0,
-                        radius: 6.0.into(),
-                    },
-                    text_color: Some(pair.text),
-                    ..Default::default()
-                }
-            }),
-        )
-        .interaction(iced::mouse::Interaction::Pointer)
-        .on_press(Message::FileOpen(FileOpenMsg::OpenUrl(
-            "https://patreon.com/HakanSeven12".to_string(),
-        )));
-        container(column![
-            iced::widget::scrollable(list).height(Fill),
-            Space::new().height(iced::Length::Fixed(
-                crate::ui::style::start_metrics::SECTION_GAP
-            )),
-            support_btn,
-        ])
-        .width(side_w)
-        .height(Fill)
-        .padding(crate::ui::style::start_metrics::PANEL_PAD)
-        .style(|theme: &Theme| container::Style {
-            background: Some(Background::Color(crate::ui::style::chrome::panel(theme))),
-            border: Border {
-                color: crate::ui::style::chrome::border(theme),
-                width: crate::ui::style::kit_metrics::line(),
-                radius: 8.0.into(),
-            },
-            ..Default::default()
-        })
-        .into()
-    };
-
     let body: Element<'a, Message> = if !compact {
         // The panels side by side: Recent Documents first, or after New/Open
         // when it sits in the middle.
@@ -6384,8 +6191,7 @@ fn start_page_content<'a>(
             .into_iter()
             .chain(panel_visible[1].then_some(videos_panel))
             .chain(second)
-            .chain(panel_visible[2].then_some(discussions_panel))
-            .chain(panel_visible[3].then_some(supporters));
+            .chain(panel_visible[2].then_some(discussions_panel));
         iced::widget::Row::with_children(row)
             .spacing(crate::ui::style::start_metrics::GAP_XL)
             .height(Fill)
@@ -6453,12 +6259,7 @@ fn start_page_content<'a>(
                 .chain([
                     tab_btn(crate::tr!("start", "welcome"), super::StartSection::Welcome).into(),
                 ])
-                .chain(discussions_tab)
-                .chain([tab_btn(
-                    crate::tr!("start", "supporters"),
-                    super::StartSection::Supporters,
-                )
-                .into()]),
+                .chain(discussions_tab),
         )
         .spacing(crate::ui::style::start_metrics::GAP)
         .align_y(iced::Center)
@@ -6484,11 +6285,7 @@ fn start_page_content<'a>(
                 .height(Fill)
                 .center_x(Fill)
                 .into(),
-            (super::StartSection::Supporters, _) => container(supporters)
-                .width(Fill)
-                .height(Fill)
-                .center_x(Fill)
-                .into(),
+            (super::StartSection::Supporters, _) => welcome.into(),
         };
         column![
             container(tab_bar).center_x(Fill),

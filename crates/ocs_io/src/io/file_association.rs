@@ -1,4 +1,4 @@
-//! "Make Open CAD Studio the default for .dwg / .dxf" — the platform-specific
+//! "Make QCargas CAD the default for .dwg / .dxf" — the platform-specific
 //! plumbing behind the one-time first-launch prompt (see `app::update`'s
 //! `AssocPrompt*` handlers).
 //!
@@ -10,7 +10,7 @@
 //!     per-app default-programs dialog via
 //!     `IApplicationAssociationRegistrationUI::LaunchAdvancedAssociationUI`,
 //!     passing the RegisteredApplications name the MSI registered
-//!     ("Open CAD Studio"). The user confirms there.
+//!     ("QCargas CAD"). The user confirms there.
 //!   * Linux — `xdg-mime default` writes the association into the user's
 //!     `mimeapps.list`; no separate consent step. The .desktop file already
 //!     declares the matching `MimeType=` entries.
@@ -187,7 +187,7 @@ mod windows_impl {
     }
 
     // Must match the RegisteredApplications value name in packaging/windows/main.wxs.
-    const APP_REGISTRY_NAME: &str = "Open CAD Studio";
+    const APP_REGISTRY_NAME: &str = "QCargas CAD";
 
     pub(super) fn set_default() -> Result<String, String> {
         unsafe {
@@ -249,7 +249,7 @@ mod windows_impl {
             .spawn()
             .ok()?;
         Some(
-            "Opened Settings → Default apps — choose Open CAD Studio for .dwg / .dxf there."
+            "Opened Settings → Default apps — choose QCargas CAD for .dwg / .dxf there."
                 .to_string(),
         )
     }
@@ -264,11 +264,11 @@ mod windows_impl {
     /// (they point at now-deleted ProgIDs, which Windows simply ignores).
     pub(super) fn unregister_handler() -> Result<(), String> {
         for key in [
-            r"Software\Classes\Applications\OpenCADStudio.exe",
-            r"Software\Classes\OpenCADStudio.DWG",
-            r"Software\Classes\OpenCADStudio.DXF",
-            r"Software\Classes\OpenCADStudio.BAK",
-            r"Software\Open CAD Studio",
+            r"Software\Classes\Applications\QCargasCAD.exe",
+            r"Software\Classes\QCargasCAD.DWG",
+            r"Software\Classes\QCargasCAD.DXF",
+            r"Software\Classes\QCargasCAD.BAK",
+            r"Software\QCargas CAD",
         ] {
             let w = wide(key);
             unsafe {
@@ -331,7 +331,7 @@ mod windows_impl {
     }
 
     /// CLSID of the DWG thumbnail provider (must match `dwg-thumbnailer-win`).
-    const THUMB_CLSID: &str = "{8F2A9C41-3B6E-4E2D-9C7A-1E0B5D6F42AA}";
+    const THUMB_CLSID: &str = "{C1D7E5A3-52B8-4F0E-A6C4-7B93D20E8F15}";
     /// The shell interface id Explorer looks up under `.dwg\ShellEx`.
     const THUMB_IID: &str = "{e357fccd-a995-4576-b01f-234630154e96}";
 
@@ -350,7 +350,7 @@ mod windows_impl {
         }
         let dll = dll.to_string_lossy();
         let clsid_base = format!(r"Software\Classes\CLSID\{THUMB_CLSID}");
-        set_string(&clsid_base, None, "OpenCADStudio DWG Thumbnail Provider")?;
+        set_string(&clsid_base, None, "QCargas CAD DWG Thumbnail Provider")?;
         set_string(&format!(r"{clsid_base}\InprocServer32"), None, &dll)?;
         set_string(
             &format!(r"{clsid_base}\InprocServer32"),
@@ -385,22 +385,22 @@ mod windows_impl {
 
     /// Register the running .exe (per-user, HKCU) so the portable build matches
     /// what the MSI provides machine-wide:
-    ///   * an `Applications\OpenCADStudio.exe` entry → listed under "Open with";
+    ///   * an `Applications\QCargasCAD.exe` entry → listed under "Open with";
     ///   * ProgIDs + a Capabilities / RegisteredApplications block → the app is
     ///     a default-app candidate, so the in-app "set as default" prompt's OS
-    ///     dialog (LaunchAdvancedAssociationUI "Open CAD Studio") finds it.
+    ///     dialog (LaunchAdvancedAssociationUI "QCargas CAD") finds it.
     pub(super) fn register_handler() -> Result<(), String> {
         let exe = std::env::current_exe().map_err(|e| e.to_string())?;
         let exe = exe.to_string_lossy().to_string();
 
         // ── "Open with" exe listing ─────────────────────────────────────────
-        const APP_BASE: &str = r"Software\Classes\Applications\OpenCADStudio.exe";
+        const APP_BASE: &str = r"Software\Classes\Applications\QCargasCAD.exe";
         set_string(
             &format!(r"{APP_BASE}\shell\open\command"),
             None,
             &format!("\"{exe}\" \"%1\""),
         )?;
-        set_string(APP_BASE, Some("FriendlyAppName"), "Open CAD Studio")?;
+        set_string(APP_BASE, Some("FriendlyAppName"), "QCargas CAD")?;
         // DefaultIcon is what Windows uses to show the app icon in the
         // "Open with" context-menu list and the "Choose another app" picker.
         set_string(
@@ -418,29 +418,29 @@ mod windows_impl {
         // ── ProgIDs (per-user mirror of the MSI's) ──────────────────────────
         // The Capabilities entries below point at these, and they must resolve
         // to a real open command for "set as default" to apply them.
-        register_progid(&exe, "OpenCADStudio.DWG", "DWG Drawing")?;
-        register_progid(&exe, "OpenCADStudio.DXF", "DXF Drawing")?;
-        register_progid(&exe, "OpenCADStudio.BAK", "CAD Backup")?;
+        register_progid(&exe, "QCargasCAD.DWG", "DWG Drawing")?;
+        register_progid(&exe, "QCargasCAD.DXF", "DXF Drawing")?;
+        register_progid(&exe, "QCargasCAD.BAK", "CAD Backup")?;
         // Backups keep the system's generic icon so they stand apart from the
         // drawings next to them (#2875).
-        let bak_icon = wide(r"Software\Classes\OpenCADStudio.BAK\DefaultIcon");
+        let bak_icon = wide(r"Software\Classes\QCargasCAD.BAK\DefaultIcon");
         unsafe {
             RegDeleteTreeW(HKEY_CURRENT_USER, bak_icon.as_ptr());
         }
         // Also offer the ProgIDs in each extension's Open-with list.
         set_string(
             r"Software\Classes\.dwg\OpenWithProgids",
-            Some("OpenCADStudio.DWG"),
+            Some("QCargasCAD.DWG"),
             "",
         )?;
         set_string(
             r"Software\Classes\.dxf\OpenWithProgids",
-            Some("OpenCADStudio.DXF"),
+            Some("QCargasCAD.DXF"),
             "",
         )?;
         set_string(
             r"Software\Classes\.bak\OpenWithProgids",
-            Some("OpenCADStudio.BAK"),
+            Some("QCargasCAD.BAK"),
             "",
         )?;
 
@@ -448,9 +448,9 @@ mod windows_impl {
         // Mirrors the MSI's DefaultPrograms component, but per-user, so the
         // portable build is a Default-Apps candidate too. The value name in
         // RegisteredApplications must equal the name passed to
-        // LaunchAdvancedAssociationUI ("Open CAD Studio").
-        const CAP: &str = r"Software\Open CAD Studio\Capabilities";
-        set_string(CAP, Some("ApplicationName"), "Open CAD Studio")?;
+        // LaunchAdvancedAssociationUI ("QCargas CAD").
+        const CAP: &str = r"Software\QCargas CAD\Capabilities";
+        set_string(CAP, Some("ApplicationName"), "QCargas CAD")?;
         set_string(
             CAP,
             Some("ApplicationDescription"),
@@ -459,22 +459,22 @@ mod windows_impl {
         set_string(
             &format!(r"{CAP}\FileAssociations"),
             Some(".dwg"),
-            "OpenCADStudio.DWG",
+            "QCargasCAD.DWG",
         )?;
         set_string(
             &format!(r"{CAP}\FileAssociations"),
             Some(".dxf"),
-            "OpenCADStudio.DXF",
+            "QCargasCAD.DXF",
         )?;
         set_string(
             &format!(r"{CAP}\FileAssociations"),
             Some(".bak"),
-            "OpenCADStudio.BAK",
+            "QCargasCAD.BAK",
         )?;
         set_string(
             r"Software\RegisteredApplications",
-            Some("Open CAD Studio"),
-            r"Software\Open CAD Studio\Capabilities",
+            Some("QCargas CAD"),
+            r"Software\QCargas CAD\Capabilities",
         )?;
         Ok(())
     }
@@ -900,7 +900,7 @@ mod linux_impl {
             .status()
             .map_err(|e| format!("could not run xdg-mime: {e}"))?;
         if status.success() {
-            Ok("Open CAD Studio is now the default for .dwg and .dxf files.".to_string())
+            Ok("QCargas CAD is now the default for .dwg and .dxf files.".to_string())
         } else {
             Err(format!("xdg-mime exited with {status}"))
         }
@@ -1043,7 +1043,7 @@ mod macos_impl {
         }
         unsafe { CFRelease(bundle as *const c_void) };
         match last_err {
-            None => Ok("Open CAD Studio is now the default for .dwg and .dxf files.".to_string()),
+            None => Ok("QCargas CAD is now the default for .dwg and .dxf files.".to_string()),
             Some(e) => Err(e),
         }
     }

@@ -1,4 +1,4 @@
-//! Survey data reduction for Open CAD Studio (#4613).
+//! Survey data reduction for QCargas CAD (#4613).
 //!
 //! Pure logic, testable without a drawing: the survey model and the
 //! readers of controller files. The OCS commands sit on top and put the

@@ -2,10 +2,10 @@
 <Wix xmlns='http://schemas.microsoft.com/wix/2006/wi'>
   <Product
     Id='*'
-    Name='Open CAD Studio'
-    UpgradeCode='bd6bceab-6c7a-4ce2-a62d-6ef06a92f8b1'
-    Manufacturer='Hakan Seven'
-    Language='1033'
+    Name='QCargas CAD'
+    UpgradeCode='e2c9b7d4-1f63-4a58-8e07-35d1a96c4b20'
+    Manufacturer='QCargas'
+    Language='1046'
     Codepage='1252'
     Version='$(var.Version)'>
 
@@ -13,9 +13,9 @@
       Id='*'
       Keywords='!(loc.Installer)'
       Description='!(loc.InstallerDescription)'
-      Manufacturer='Hakan Seven'
+      Manufacturer='QCargas'
       InstallerVersion='500'
-      Languages='1033'
+      Languages='1046'
       Compressed='yes'
       InstallScope='perMachine'
       SummaryCodepage='1252' />
@@ -33,28 +33,28 @@
 
     <Icon Id='AppIcon.ico' SourceFile='$(var.Icon)' />
     <Property Id='ARPPRODUCTICON' Value='AppIcon.ico' />
-    <Property Id='ARPHELPLINK' Value='https://github.com/HakanSeven12/OpenCADStudio' />
-    <Property Id='ARPURLINFOABOUT' Value='https://github.com/HakanSeven12/OpenCADStudio' />
-    <Property Id='ARPURLUPDATEINFO' Value='https://github.com/HakanSeven12/OpenCADStudio/releases' />
-    <Property Id='ARPCONTACT' Value='Hakan Seven' />
+    <Property Id='ARPHELPLINK' Value='https://github.com/lucasbatistarcl-debug/qcargas-cad' />
+    <Property Id='ARPURLINFOABOUT' Value='https://github.com/lucasbatistarcl-debug/qcargas-cad' />
+    <Property Id='ARPURLUPDATEINFO' Value='https://github.com/lucasbatistarcl-debug/qcargas-cad/releases' />
+    <Property Id='ARPCONTACT' Value='QCargas' />
     <Property Id='ARPCOMMENTS' Value='!(loc.ApplicationDescription)' />
     <Property Id='ARPNOREPAIR' Value='1' />
 
     <Directory Id='TARGETDIR' Name='SourceDir'>
       <Directory Id='ProgramFiles64Folder'>
-        <Directory Id='APPLICATIONROOTDIRECTORY' Name='Open CAD Studio'>
+        <Directory Id='APPLICATIONROOTDIRECTORY' Name='QCargas CAD'>
 
-          <Component Id='MainExecutable' Guid='2900c116-e9a5-4650-8a4c-48c0987d1a33' Win64='yes'>
+          <Component Id='MainExecutable' Guid='5b0f8a61-97ce-4d32-b1e4-c86f2d7a0935' Win64='yes'>
             <File
               Id='OpenCADStudioEXE'
-              Name='OpenCADStudio.exe'
+              Name='QCargasCAD.exe'
               DiskId='1'
               Source='$(var.Source)'
               KeyPath='yes'>
               <Shortcut
                 Id='StartMenuShortcut'
                 Directory='ProgramMenuDir'
-                Name='Open CAD Studio'
+                Name='QCargas CAD'
                 Description='!(loc.Launch)'
                 WorkingDirectory='APPLICATIONROOTDIRECTORY'
                 Icon='AppIcon.ico'
@@ -69,7 +69,7 @@
               DiskId='1'
               Source='$(var.ThumbDll)' />
             <ProgId
-              Id='OpenCADStudio.DWG'
+              Id='QCargasCAD.DWG'
               Description='!(loc.DwgDrawing)'
               Icon='DwgIco'
               IconIndex='0'>
@@ -79,7 +79,7 @@
             </ProgId>
 
             <ProgId
-              Id='OpenCADStudio.DXF'
+              Id='QCargasCAD.DXF'
               Description='!(loc.DxfDrawing)'
               Icon='DxfIco'
               IconIndex='0'>
@@ -88,33 +88,33 @@
               </Extension>
             </ProgId>
           </Component>
-          <Component Id='DefaultPrograms' Guid='6f3e9b2a-1c4d-4f8a-9b7e-2d5a8c1f0e63' Win64='yes'>
+          <Component Id='DefaultPrograms' Guid='a47d1c08-3be5-49f6-8d92-0e6b5f13c7a4' Win64='yes'>
             <RegistryValue
               Root='HKLM'
-              Key='SOFTWARE\Classes\Applications\OpenCADStudio.exe\DefaultIcon'
+              Key='SOFTWARE\Classes\Applications\QCargasCAD.exe\DefaultIcon'
               Type='string'
-              Value='[APPLICATIONROOTDIRECTORY]OpenCADStudio.exe,0'
+              Value='[APPLICATIONROOTDIRECTORY]QCargasCAD.exe,0'
               KeyPath='yes' />
             <RegistryValue
               Root='HKLM'
-              Key='SOFTWARE\Classes\Applications\OpenCADStudio.exe'
+              Key='SOFTWARE\Classes\Applications\QCargasCAD.exe'
               Name='FriendlyAppName'
               Type='string'
-              Value='Open CAD Studio' />
+              Value='QCargas CAD' />
             <RegistryValue
               Root='HKLM'
-              Key='SOFTWARE\Classes\Applications\OpenCADStudio.exe\shell\open\command'
+              Key='SOFTWARE\Classes\Applications\QCargasCAD.exe\shell\open\command'
               Type='string'
-              Value='"[APPLICATIONROOTDIRECTORY]OpenCADStudio.exe" "%1"' />
+              Value='"[APPLICATIONROOTDIRECTORY]QCargasCAD.exe" "%1"' />
             <RegistryValue
               Root='HKLM'
-              Key='SOFTWARE\Classes\Applications\OpenCADStudio.exe\SupportedTypes'
+              Key='SOFTWARE\Classes\Applications\QCargasCAD.exe\SupportedTypes'
               Name='.dwg'
               Type='string'
               Value='' />
             <RegistryValue
               Root='HKLM'
-              Key='SOFTWARE\Classes\Applications\OpenCADStudio.exe\SupportedTypes'
+              Key='SOFTWARE\Classes\Applications\QCargasCAD.exe\SupportedTypes'
               Name='.dxf'
               Type='string'
               Value='' />
@@ -122,52 +122,52 @@
             <RegistryValue
               Root='HKLM'
               Key='SOFTWARE\Classes\.dwg\OpenWithProgids'
-              Name='OpenCADStudio.DWG'
+              Name='QCargasCAD.DWG'
               Type='string'
               Value='' />
             <!-- Offer the ProgId (with its icon) in "Open with" instead of the bare exe. -->
             <RegistryValue
               Root='HKLM'
               Key='SOFTWARE\Classes\.dxf\OpenWithProgids'
-              Name='OpenCADStudio.DXF'
+              Name='QCargasCAD.DXF'
               Type='string'
               Value='' />
             <RegistryValue
               Root='HKLM'
-              Key='Software\Open CAD Studio\Capabilities'
+              Key='Software\QCargas CAD\Capabilities'
               Name='ApplicationName'
               Type='string'
-              Value='Open CAD Studio' />
+              Value='QCargas CAD' />
             <RegistryValue
               Root='HKLM'
-              Key='Software\Open CAD Studio\Capabilities'
+              Key='Software\QCargas CAD\Capabilities'
               Name='ApplicationDescription'
               Type='string'
               Value='!(loc.ApplicationDescription)' />
             <RegistryValue
               Root='HKLM'
-              Key='Software\Open CAD Studio\Capabilities\FileAssociations'
+              Key='Software\QCargas CAD\Capabilities\FileAssociations'
               Name='.dwg'
               Type='string'
-              Value='OpenCADStudio.DWG' />
+              Value='QCargasCAD.DWG' />
             <RegistryValue
               Root='HKLM'
-              Key='Software\Open CAD Studio\Capabilities\FileAssociations'
+              Key='Software\QCargas CAD\Capabilities\FileAssociations'
               Name='.dxf'
               Type='string'
-              Value='OpenCADStudio.DXF' />
+              Value='QCargasCAD.DXF' />
             <RegistryValue
               Root='HKLM'
               Key='Software\RegisteredApplications'
-              Name='Open CAD Studio'
+              Name='QCargas CAD'
               Type='string'
-              Value='Software\Open CAD Studio\Capabilities' />
+              Value='Software\QCargas CAD\Capabilities' />
           </Component>
 
           <?ifdef LispPluginDir ?>
           <Directory Id='BundledPluginsDir' Name='plugins'>
             <Directory Id='LispPluginInstallDir' Name='opencad.lisp_and_ide'>
-              <Component Id='LispPluginCore' Guid='7b9f4e21-8c3d-4a62-b5f0-1d4e9a2c8b73' Win64='yes'>
+              <Component Id='LispPluginCore' Guid='d80e36f5-c2a9-4b17-9f4c-7a51e0b8d362' Win64='yes'>
                 <File
                   Id='LispPluginManifest'
                   Name='plugin.toml'
@@ -186,7 +186,7 @@
                   Source='$(var.LispPluginDir)\opencad_lisp_ide.exe' />
               </Component>
               <Directory Id='LispTutorialsInstallDir' Name='tutorials'>
-                <Component Id='LispPluginTutorials' Guid='c4e82a19-5f1b-4d70-9a3e-6b2c8f4d1e95' Win64='yes'>
+                <Component Id='LispPluginTutorials' Guid='19f5a2ce-6d74-4083-ab3f-d4c07e981b56' Win64='yes'>
                   <File
                     Id='LispTutorialIndex'
                     Name='index.html'
@@ -213,12 +213,12 @@
       </Directory>
 
       <Directory Id='ProgramMenuFolder'>
-        <Directory Id='ProgramMenuDir' Name='Open CAD Studio'>
-          <Component Id='ProgramMenuDirComp' Guid='34a788ba-f9d4-4e73-b1ff-9eb8749b369e'>
+        <Directory Id='ProgramMenuDir' Name='QCargas CAD'>
+          <Component Id='ProgramMenuDirComp' Guid='73c6e09b-a815-4fd2-86be-21f94d0a5ec7'>
             <RemoveFolder Id='ProgramMenuDir' On='uninstall' />
             <RegistryValue
               Root='HKCU'
-              Key='Software\Open CAD Studio'
+              Key='Software\QCargas CAD'
               Name='installed'
               Type='integer'
               Value='1'
@@ -227,18 +227,18 @@
         </Directory>
       </Directory>
       <Directory Id='DesktopFolder' Name='!(loc.Desktop)'>
-        <Component Id='DesktopShortcutComp' Guid='c5c7f1c4-3d8a-4efd-b049-4662d9143dcd'>
+        <Component Id='DesktopShortcutComp' Guid='f61b84d7-0e39-4c5a-92d8-b37ac5e1640f'>
           <Shortcut
             Id='DesktopShortcut'
-            Name='Open CAD Studio'
+            Name='QCargas CAD'
             Description='!(loc.Launch)'
-            Target='[APPLICATIONROOTDIRECTORY]OpenCADStudio.exe'
+            Target='[APPLICATIONROOTDIRECTORY]QCargasCAD.exe'
             WorkingDirectory='APPLICATIONROOTDIRECTORY'
             Icon='AppIcon.ico'
             IconIndex='0' />
           <RegistryValue
             Root='HKCU'
-            Key='Software\Open CAD Studio'
+            Key='Software\QCargas CAD'
             Name='desktop_shortcut'
             Type='integer'
             Value='1'
@@ -249,7 +249,7 @@
 
     <Feature
       Id='Complete'
-      Title='Open CAD Studio'
+      Title='QCargas CAD'
       Level='1'
       Display='expand'
       ConfigurableDirectory='APPLICATIONROOTDIRECTORY'>

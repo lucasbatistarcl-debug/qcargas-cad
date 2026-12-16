@@ -54,7 +54,7 @@ fn model_name(layer: &str) -> &str {
 fn header(out: &mut String, design: &Prepared) {
     out.push_str("null -999\n");
     out.push_str("// ---------------------------------------------------------------------------\n");
-    let _ = writeln!(out, "// written by    : Open CAD Studio");
+    let _ = writeln!(out, "// written by    : QCargas CAD");
     let _ = writeln!(out, "// design        : {}", design.name.replace(['\r', '\n'], " "));
     out.push_str("// ---------------------------------------------------------------------------\n");
 }

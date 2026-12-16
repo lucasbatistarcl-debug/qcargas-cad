@@ -152,7 +152,7 @@ pub fn build_svg(
         fmt(paper_w),
         fmt(paper_h)
     ));
-    out.push_str(">\n<title>Open CAD Studio plot</title>\n");
+    out.push_str(">\n<title>QCargas CAD plot</title>\n");
     out.push_str("<rect x=\"0\" y=\"0\"");
     out.push_str(&format!(
         " width=\"{}\" height=\"{}\" fill=\"#ffffff\"/>\n",
@@ -1427,7 +1427,7 @@ pub(super) fn plot_stamp_label() -> String {
     let user = std::env::var("USER")
         .or_else(|_| std::env::var("USERNAME"))
         .unwrap_or_else(|_| "user".into());
-    format!("Open CAD Studio | {user} | {timestamp}")
+    format!("QCargas CAD | {user} | {timestamp}")
 }
 
 fn stamp_glyph_quads(
@@ -2106,7 +2106,7 @@ mod tests {
 
         assert!(text.contains("<text"), "default mode must keep text runs");
         assert!(
-            text.contains("Open CAD Studio |"),
+            text.contains("QCargas CAD |"),
             "the default plot stamp remains searchable"
         );
         assert!(

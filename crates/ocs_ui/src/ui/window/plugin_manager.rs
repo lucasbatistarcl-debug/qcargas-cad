@@ -56,7 +56,7 @@ pub struct MarketView<'a> {
 /// Latest desktop builds, used by the browser-only plugin notice.
 #[cfg(target_arch = "wasm32")]
 pub const DESKTOP_DOWNLOAD_URL: &str =
-    "https://github.com/HakanSeven12/OpenCADStudio/releases/latest";
+    "https://github.com/lucasbatistarcl-debug/qcargas-cad/releases/latest";
 
 // Register the command names for autocomplete. On the web they open a desktop
 // download notice instead of the native marketplace.
@@ -325,7 +325,7 @@ fn external_card<'a>(
                 build = ocs_plugin_api::API_VERSION,
             )
         } else if ocs_plugin_api::version_info::is_wire_schema_mismatch(error) {
-            t!("This plugin was built for another version of Open CAD Studio. Update or rebuild the plugin.")
+            t!("This plugin was built for another version of QCargas CAD. Update or rebuild the plugin.")
         } else {
             t!("Load failed:  %{error}", error = error)
         };
@@ -399,7 +399,7 @@ fn external_card<'a>(
     }
     if p.bundled {
         actions = actions.push(
-            text(t!("Bundled with Open CAD Studio"))
+            text(t!("Bundled with QCargas CAD"))
                 .size(11)
                 .style(muted_style),
         );
@@ -758,7 +758,7 @@ fn registry_error_message(error: &str) -> (Cow<'static, str>, Cow<'static, str>)
         (
             t!("Unable to verify the server certificate"),
             t!(
-                "Open CAD Studio could not trust the certificate presented for the plugin registry. Check your system certificate and proxy settings, then retry."
+                "QCargas CAD could not trust the certificate presented for the plugin registry. Check your system certificate and proxy settings, then retry."
             ),
         )
     } else if error.contains("timed out") || error.contains("timeout") {
@@ -1422,7 +1422,7 @@ pub fn view_web_notice<'a>() -> Element<'a, Message> {
                 .width(Length::Fit)
                 .align_x(iced::alignment::Horizontal::Center),
             text(t!(
-                "Open CAD Studio plugins are native packages and cannot run inside a browser. Download the desktop app to browse, install, and use plugins."
+                "QCargas CAD plugins are native packages and cannot run inside a browser. Download the desktop app to browse, install, and use plugins."
             ))
             .size(13)
             .width(Length::Fit)

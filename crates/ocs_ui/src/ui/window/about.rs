@@ -111,7 +111,7 @@ pub fn report(build: &ocs_base::BuildInfo) -> String {
     let sys = system_info();
     #[allow(unused_mut)]
     let mut out = format!(
-        "Open CAD Studio v{}\nRevision: {}\nCommit date: {}\nProfile: {}\nFeatures: {}\n\n\
+        "QCargas CAD v{}\nRevision: {}\nCommit date: {}\nProfile: {}\nFeatures: {}\n\n\
          [System]\nOS: {} ({} {})\nCPU: {}\nLogical processors: {}\nRAM: {} total, {} available\n",
         build.full_version,
         build.revision,
@@ -198,7 +198,7 @@ pub fn view_window(
         row![
             logo,
             column![
-                text("Open CAD Studio").size(28).style(primary_style),
+                text("QCargas CAD").size(28).style(primary_style),
                 text(t!("CAD application for Architecture & Engineering"))
                     .size(11)
                     .style(muted_style),
@@ -250,6 +250,15 @@ pub fn view_window(
             metadata,
             build_info,
             system,
+            column![
+                // projeto original: estes créditos não podem ser retirados
+                text("Versão modificada do Open CAD Studio, © Hakan Seven e colaboradores.").size(11), // projeto original
+                text("Software livre sob a GNU GPL-3.0, sem garantia. Você pode redistribuí-lo nos termos da licença.").size(11),
+                text("Código-fonte: github.com/lucasbatistarcl-debug/qcargas-cad").size(11),
+                text("Projeto original: github.com/HakanSeven12/OpenCADStudio").size(11),
+            ]
+            .spacing(3)
+            .width(content_width),
             row![Space::new().width(content_width), copy]
                 .width(sizing.width)
                 .align_y(iced::Center),

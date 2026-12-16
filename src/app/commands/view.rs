@@ -1022,7 +1022,7 @@ fn start_report(app: &mut OpenCADStudio, _command_text: &str, _i: usize) -> Opti
     // Markdown heading.
     let body = format!(
         "<!-- Describe the issue and the steps to reproduce it. -->\n\n\n\
-         ***\n- Open CAD Studio: v{}\n- Revision: {} ({}, {})\n- Platform: {}\n",
+         ***\n- QCargas CAD: v{}\n- Revision: {} ({}, {})\n- Platform: {}\n",
         env!("OCS_FULL_VERSION"),
         env!("OCS_GIT_REV"),
         env!("OCS_COMMIT_DATE"),
@@ -1030,7 +1030,7 @@ fn start_report(app: &mut OpenCADStudio, _command_text: &str, _i: usize) -> Opti
         crate::sys::platform_info(),
     );
     let url = format!(
-        "https://github.com/HakanSeven12/OpenCADStudio/issues/new?body={}",
+        "https://github.com/lucasbatistarcl-debug/qcargas-cad/issues/new?body={}",
         crate::sys::percent_encode(&body)
     );
     app.command_line
@@ -1114,7 +1114,7 @@ fn start_changelog(app: &mut OpenCADStudio, _command_text: &str, _i: usize) -> O
     app.command_line
         .push_info(crate::t!("Opening release notes...").as_ref());
     Some(crate::sys::open_url(
-        "https://github.com/HakanSeven12/OpenCADStudio/releases",
+        "https://github.com/lucasbatistarcl-debug/qcargas-cad/releases",
         app.windows.main_window,
     ))
 }

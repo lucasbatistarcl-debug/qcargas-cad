@@ -23,7 +23,7 @@ pub struct FileFingerprint {
 /// Same length, same sampled content and the same modification time. A
 /// modification time cut to whole seconds counts as the same time: sync
 /// clients write it back that way after uploading an unchanged file, which
-/// otherwise stops the next save as "changed outside Open CAD Studio".
+/// otherwise stops the next save as "changed outside QCargas CAD".
 impl PartialEq for FileFingerprint {
     fn eq(&self, other: &Self) -> bool {
         self.len == other.len
@@ -189,7 +189,7 @@ impl EditLease {
                     .ok()
                     .map(|value| value.trim().to_string())
                     .filter(|value| !value.is_empty())
-                    .unwrap_or_else(|| "another Open CAD Studio session".to_string());
+                    .unwrap_or_else(|| "another QCargas CAD session".to_string());
                 return Err(EditLeaseError::Locked(format!(
                     "Drawing edit lock is held by {owner}."
                 )));
@@ -206,7 +206,7 @@ impl EditLease {
         let _ = sidecar.seek(SeekFrom::Start(0));
         let _ = writeln!(
             sidecar,
-            "Open CAD Studio pid={} path={}",
+            "QCargas CAD pid={} path={}",
             std::process::id(),
             canonical.display()
         );

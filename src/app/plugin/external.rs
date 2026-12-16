@@ -44,7 +44,7 @@ pub fn plugins_dir() -> Option<PathBuf> {
         p
     };
     let mut p = base;
-    p.push("OpenCADStudio");
+    p.push("QCargasCAD");
     p.push("plugins");
     Some(p)
 }

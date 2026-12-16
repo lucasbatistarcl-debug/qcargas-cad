@@ -113,7 +113,7 @@ pub(crate) fn response(id: Value, result: Value) -> Value {
 pub(crate) fn server_info() -> Value {
     json!({
         "name":"OpenCADStudio",
-        "title":"Open CAD Studio",
+        "title":"QCargas CAD",
         "version":ocs_base::APP_VERSION,
     })
 }

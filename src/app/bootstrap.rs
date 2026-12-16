@@ -37,13 +37,13 @@ pub fn run() -> iced::Result {
             let dot = if tab.dirty { "● " } else { "" };
             let name = tab.tab_display_name();
             format!(
-                "{}Open CAD Studio {} - {}",
+                "{}QCargas CAD {} - {}",
                 dot,
                 env!("OCS_APP_VERSION"),
                 name
             )
         } else {
-            concat!("Open CAD Studio ", env!("OCS_APP_VERSION")).to_string()
+            concat!("QCargas CAD ", env!("OCS_APP_VERSION")).to_string()
         }
     })
     .theme(|state: &OpenCADStudio, _| {
@@ -124,7 +124,7 @@ pub fn run_web() -> iced::Result {
     )
     .subscription(OpenCADStudio::subscription)
     .title(|_state: &OpenCADStudio| {
-        concat!("Open CAD Studio ", env!("OCS_APP_VERSION")).to_string()
+        concat!("QCargas CAD ", env!("OCS_APP_VERSION")).to_string()
     })
     .theme(|state: &OpenCADStudio| {
         crate::ui::style::readable::set_exact_icon_accents(state.theme.ui_theme.exact_icon_colors);

@@ -471,22 +471,9 @@ impl<M> Widget<M, Theme, Renderer> for SemanticIcon<'_> {
 
 // ── Application logo ──────────────────────────────────────────────────────
 
-/// The logo's letters alone: its four letter shapes, without the
-/// background, the crosshair and the corner stripes.
+/// The logo beside the word CAD, without a background, for the compact button.
 fn logo_letters() -> &'static [u8] {
-    static LETTERS: std::sync::OnceLock<Vec<u8>> = std::sync::OnceLock::new();
-    LETTERS.get_or_init(|| {
-        let source = std::str::from_utf8(LOGO).expect("logo.svg is UTF-8");
-        let paths: String = source
-            .split("<path")
-            .skip(1)
-            .map(|rest| format!("<path{}/>", &rest[..rest.find("/>").unwrap_or(rest.len())]))
-            .collect();
-        format!(
-            r#"<svg width="724" height="292" viewBox="110 192 724 292" fill="none" xmlns="http://www.w3.org/2000/svg">{paths}</svg>"#
-        )
-        .into_bytes()
-    })
+    include_bytes!("../../../../assets/logo-nome.svg")
 }
 
 /// The logo in the theme's colours: blue to the accent, white to the text
@@ -511,7 +498,7 @@ fn recolor_logo(source: &[u8], theme: &Theme) -> Vec<u8> {
         ("#337CE5", &accent),
         ("#F7F7F8", &text),
         ("\"white\"", &format!("\"{text}\"")),
-        ("#1C2430", &page),
+        ("#22272E", &page),
         ("#141D26", &shadow),
     ];
     let mut svg = String::from_utf8_lossy(source).into_owned();

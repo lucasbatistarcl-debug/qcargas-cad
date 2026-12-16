@@ -166,7 +166,7 @@ fn build_dwf_with_glyphs(
             "<dwf:Interfaces><dwf:Interface objectId=\"{interface}\" name=\"ePlot\" ",
             "href=\"{href}\"/></dwf:Interfaces>",
             "<dwf:Properties>",
-            "<dwf:Property name=\"SourceProductName\" value=\"Open CAD Studio\"/>",
+            "<dwf:Property name=\"SourceProductName\" value=\"QCargas CAD\"/>",
             "<dwf:Property name=\"SourceProductVersion\" value=\"{version}\"/>",
             "</dwf:Properties>",
             "<dwf:Sections>{sections}</dwf:Sections></dwf:Manifest>\n",
@@ -373,7 +373,7 @@ fn page_stream(
     let mut stream = Stream::new();
     stream.extended("W2D V06.00");
     stream.extended(&format!(
-        "Creator 'Open CAD Studio {}'",
+        "Creator 'QCargas CAD {}'",
         crate::APP_VERSION
     ));
     stream.extended(&format!("Units '' {units}"));
@@ -3120,7 +3120,7 @@ mod tests {
         assert_eq!(sheet.texts.len(), 1, "{:?}", sheet.texts);
         let stamp = &sheet.texts[0];
         assert!(
-            stamp.text.starts_with("Open CAD Studio | "),
+            stamp.text.starts_with("QCargas CAD | "),
             "{}",
             stamp.text
         );

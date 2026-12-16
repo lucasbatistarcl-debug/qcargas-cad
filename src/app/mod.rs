@@ -4287,14 +4287,6 @@ impl OpenCADStudio {
         };
         #[cfg(target_arch = "wasm32")]
         let plugin_failures = Task::none();
-        // Fetch the Patreon supporters list once at boot for the Start page.
-        #[cfg(not(target_arch = "wasm32"))]
-        let patrons_fetch = Task::perform(
-            async { crate::patreon::fetch_patrons() },
-            |v0| Message::StartPage(StartPageMsg::PatronsFetched(v0)),
-        );
-        #[cfg(target_arch = "wasm32")]
-        let patrons_fetch = Task::none();
         // Tutorial videos: show the on-disk cache instantly, refresh from the
         // live playlist in the background. Nothing ships in the binary. The
         // fetch runs on its own OS thread — its several sequential HTTP
@@ -4349,7 +4341,6 @@ impl OpenCADStudio {
                 focus_cmd,
                 cli_open,
                 script,
-                patrons_fetch,
                 videos_fetch,
                 discussions_fetch,
                 thumbs_fetch,

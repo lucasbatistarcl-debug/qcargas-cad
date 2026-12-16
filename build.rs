@@ -111,6 +111,10 @@ fn main() {
             println!("cargo:rerun-if-changed=packaging/windows/AppIcon.ico");
             let mut res = winresource::WindowsResource::new();
             res.set_icon("packaging/windows/AppIcon.ico");
+            res.set("ProductName", "QCargas CAD");
+            res.set("FileDescription", "QCargas CAD");
+            res.set("OriginalFilename", "QCargasCAD.exe");
+            res.set("LegalCopyright", "GPL-3.0. Baseado no Open CAD Studio, de Hakan Seven e colaboradores"); // projeto original
             res.set("ProductVersion", &full_version);
             res.set("FileVersion", &app_version);
             if let Err(e) = res.compile() {

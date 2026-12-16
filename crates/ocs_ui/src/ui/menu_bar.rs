@@ -713,7 +713,7 @@ const MENUS: &[(&str, &[Entry])] = &[
             Cmd("Send Feedback", "FEEDBACK", ""),
             Sep,
             Cmd("Check for Updates...", "CHECKFORUPDATES", ""),
-            Cmd("About Open CAD Studio", "ABOUT", ""),
+            Cmd("About QCargas CAD", "ABOUT", ""),
         ],
     ),
 ];

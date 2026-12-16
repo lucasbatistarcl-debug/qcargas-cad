@@ -15,7 +15,7 @@
 //! Then restart Explorer (or run `ie4uinit.exe -show`) to refresh thumbnails.
 
 /// CLSID of this thumbnail provider (stable; used in the registry keys).
-pub const CLSID_DWG_THUMB_STR: &str = "{8F2A9C41-3B6E-4E2D-9C7A-1E0B5D6F42AA}";
+pub const CLSID_DWG_THUMB_STR: &str = "{C1D7E5A3-52B8-4F0E-A6C4-7B93D20E8F15}";
 /// The interface id Explorer looks up under `.dwg\ShellEx`.
 pub const IID_ITHUMBNAILPROVIDER: &str = "{e357fccd-a995-4576-b01f-234630154e96}";
 
@@ -90,8 +90,8 @@ mod win {
     };
 
     /// CLSID of this thumbnail provider (stable; used in the registry keys).
-    /// {8F2A9C41-3B6E-4E2D-9C7A-1E0B5D6F42AA}
-    const CLSID_DWG_THUMB: GUID = GUID::from_u128(0x8F2A9C41_3B6E_4E2D_9C7A_1E0B5D6F42AA);
+    /// {C1D7E5A3-52B8-4F0E-A6C4-7B93D20E8F15}
+    const CLSID_DWG_THUMB: GUID = GUID::from_u128(0xC1D7E5A3_52B8_4F0E_A6C4_7B93D20E8F15);
 
     /// Our own module handle, captured in `DllMain` — needed to write the DLL path
     /// into `InprocServer32` during registration.
@@ -394,7 +394,7 @@ mod win {
                 root,
                 &clsid_key,
                 None,
-                "OpenCADStudio DWG Thumbnail Provider",
+                "QCargas CAD DWG Thumbnail Provider",
             )?;
             set_value(root, &inproc_key, None, dll)?;
             set_value(root, &inproc_key, Some("ThreadingModel"), "Apartment")?;

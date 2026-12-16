@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<WixLocalization xmlns="http://schemas.microsoft.com/wix/2006/localization" Culture="pt-BR" Codepage="1252">
+  <String Id="Launch">Abrir o QCargas CAD</String>
+  <String Id="InstallerDescription">Instalador do QCargas CAD</String>
+  <String Id="Installer">Instalador</String>
+  <String Id="DwgDrawing">Desenho DWG</String>
+  <String Id="DxfDrawing">Desenho DXF</String>
+  <String Id="DesktopShortcut">Atalho na área de trabalho</String>
+  <String Id="DesktopShortcutDescription">Cria um atalho do QCargas CAD na área de trabalho.</String>
+  <String Id="DowngradeError">Uma versão mais nova do [ProductName] já está instalada. A instalação será encerrada.</String>
+  <String Id="Open">Abrir</String>
+  <String Id="Desktop">Área de trabalho</String>
+  <String Id="ApplicationDescription">CAD 2D/3D para desenhos DWG e DXF</String>
+</WixLocalization>

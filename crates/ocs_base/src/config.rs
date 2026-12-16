@@ -71,7 +71,7 @@ pub fn config_dir() -> Option<PathBuf> {
         p
     };
     let mut p = base;
-    p.push("OpenCADStudio");
+    p.push("QCargasCAD");
     Some(p)
 }
 

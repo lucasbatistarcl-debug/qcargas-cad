@@ -621,7 +621,7 @@ pub struct UserSettings {
     // Ortho ($ORTHOMODE) and the running OSNAP set ($OSMODE) are per-drawing —
     // stored in the document header, not here (they used to be persisted app-
     // globally, which duplicated the file's own state).
-    /// Whether the one-time "make Open CAD Studio the default for .dwg/.dxf?"
+    /// Whether the one-time "make QCargas CAD the default for .dwg/.dxf?"
     /// prompt has already been shown. Set once the user answers (either way),
     /// so we never nag again on subsequent launches.
     pub default_assoc_prompted: bool,
@@ -1210,8 +1210,8 @@ impl Default for UserSettings {
             app_menu_recent: true,
             start_recent: true,
             start_recent_centre: false,
-            start_tutorials: true,
-            start_discussions: true,
+            start_tutorials: false,
+            start_discussions: false,
             font_source_url: String::new(),
             qnew_template: String::new(),
             transmittal_layout: crate::io::transmit::TransmittalLayout::Structured,

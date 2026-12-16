@@ -1,0 +1,70 @@
+# Compila o QCargas CAD para Windows (programa portátil e instalador).
+# Etiqueta v* = cria a versão para baixar; "Run workflow" = só compila e guarda os arquivos por 7 dias.
+name: Windows
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        with:
+          toolchain: stable
+
+      - name: Ícones dos arquivos DWG e DXF
+        shell: pwsh
+        run: |
+          foreach ($t in 'dwg', 'dxf') {
+            magick -background none -density 1536 "assets/mimetypes/image-vnd.$t.svg" `
+              -define icon:auto-resize=16,24,32,48,64,128,256 "packaging/windows/$t.ico"
+          }
+
+      - name: Compilar
+        shell: bash
+        run: |
+          cargo build --locked --release
+          cargo build --locked --release -p dwg-thumbnailer-win
+          bash plugins/opencad-lisp-and-ide/tools/stage-bundled.sh target/release/plugins/opencad.lisp_and_ide
+
+      - name: Instalador
+        shell: pwsh
+        run: |
+          $v = (Select-String -Path Cargo.toml -Pattern '^version = "20(\d+)\.(\d+)\.(\d+)"').Matches[0].Groups
+          $msi = "$($v[1].Value).$([int]$v[2].Value).$($v[3].Value)"
+          $nome = "QCargasCAD-v20$($v[1].Value).$($v[2].Value).$($v[3].Value)-windows-x86_64"
+          $obj = Join-Path $PWD 'packaging\windows\'
+          & (Join-Path $env:WIX 'bin\candle.exe') -arch x64 "-dVersion=$msi" `
+            '-dSource=target\release\OpenCADStudio.exe' '-dThumbDll=target\release\dwg_thumbnailer_win.dll' `
+            '-dIcon=packaging\windows\AppIcon.ico' '-dLicense=packaging\windows\License.rtf' `
+            '-dLispPluginDir=target\release\plugins\opencad.lisp_and_ide' `
+            packaging\windows\main.wxs packaging\windows\ui.wxs -out $obj
+          if ($LASTEXITCODE -ne 0) { throw 'candle falhou' }
+          New-Item -ItemType Directory -Force saida | Out-Null
+          & (Join-Path $env:WIX 'bin\light.exe') "$($obj)main.wixobj" "$($obj)ui.wixobj" -ext WixUIExtension `
+            -cultures:pt-br -loc packaging\windows\strings.pt-BR.wxl -out "saida\$nome-installer.msi"
+          if ($LASTEXITCODE -ne 0) { throw 'light falhou' }
+          Copy-Item target\release\OpenCADStudio.exe "saida\$nome-portable.exe"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: QCargasCAD-windows
+          path: saida/*
+          retention-days: 7
+
+      - name: Publicar a versão
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" saida/* --title "QCargas CAD ${GITHUB_REF_NAME#v}" --generate-notes

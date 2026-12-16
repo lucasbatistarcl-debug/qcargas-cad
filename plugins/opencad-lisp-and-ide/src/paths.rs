@@ -32,7 +32,7 @@ pub fn ocs_config_dir() -> PathBuf {
             return PathBuf::from(home)
                 .join("Library")
                 .join("Application Support")
-                .join("OpenCADStudio");
+                .join("QCargasCAD");
         }
         return PathBuf::from(".");
     }
@@ -40,11 +40,11 @@ pub fn ocs_config_dir() -> PathBuf {
     #[cfg(not(target_os = "macos"))]
     {
         if let Some(appdata) = std::env::var_os("APPDATA") {
-            PathBuf::from(appdata).join("OpenCADStudio")
+            PathBuf::from(appdata).join("QCargasCAD")
         } else if let Some(d) = std::env::var_os("XDG_CONFIG_HOME") {
-            PathBuf::from(d).join("OpenCADStudio")
+            PathBuf::from(d).join("QCargasCAD")
         } else if let Some(home) = std::env::var_os("HOME") {
-            PathBuf::from(home).join(".config").join("OpenCADStudio")
+            PathBuf::from(home).join(".config").join("QCargasCAD")
         } else {
             PathBuf::from(".")
         }

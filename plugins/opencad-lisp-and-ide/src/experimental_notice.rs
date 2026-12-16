@@ -21,7 +21,7 @@ use ocs_plugin_api::dialog::{
 use ocs_plugin_api::host::{CommandStep, InteractiveCommand};
 use serde::{Deserialize, Serialize};
 
-pub const ISSUES_URL: &str = "https://github.com/HakanSeven12/OpenCADStudio/issues";
+pub const ISSUES_URL: &str = "https://github.com/lucasbatistarcl-debug/qcargas-cad/issues";
 pub const OPEN_ISSUES_CONTROL_ID: &str = "open_issues_url";
 
 /// Process-local latch so an already-running OpenCAD Studio or OCIDE session
