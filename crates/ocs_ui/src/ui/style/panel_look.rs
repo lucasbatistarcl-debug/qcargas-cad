@@ -286,13 +286,12 @@ pub fn thin_bar() -> iced::widget::scrollable::Scrollbar {
         .margin(0)
 }
 
-/// The scroll bar: iced's own dark or light one, after the palette.
+/// The scroll bar, in the colours of the theme in use.
 pub fn scroll_style(
-    _: &Theme,
+    theme: &Theme,
     status: iced::widget::scrollable::Status,
 ) -> iced::widget::scrollable::Style {
-    let base = if is_dark() { Theme::Dark } else { Theme::Light };
-    iced::widget::scrollable::default(&base, status)
+    iced::widget::scrollable::default(theme, status)
 }
 
 /// Scrolling list inside a well; the bar gets its own lane so it never covers text.
