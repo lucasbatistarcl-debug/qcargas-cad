@@ -15,7 +15,7 @@ const TROCAS = [
   // pasta de configurações (%APPDATA%), separada da do programa original
   [/ocs_base\/src\/config\.rs$|plugin\/external\.rs$|lisp-and-ide\/src\/(paths|i18n)\.rs$|ide\/server\.rs$/, /"OpenCADStudio"/g, '"QCargasCAD"'],
   [/\.rs$/, /concat!\("OpenCADStudio\/"/g, 'concat!("QCargasCAD/"'],
-  [/file\/autosave\.rs$/, /OpenCADStudio_/g, 'QCargasCAD_'],
+  [/file\/(autosave|save_failure_session_tests)\.rs$/, /OpenCADStudio_/g, 'QCargasCAD_'],
   [/update_check\.rs$/, /OpenCADStudio-update/g, 'QCargasCAD-update'],
   [/print_to_printer\.rs$/, /OpenCADStudio Plot/g, 'QCargas CAD'],
   // registro do Windows: convive com o programa original instalado

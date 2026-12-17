@@ -148,8 +148,8 @@ fn the_copy_of_an_ended_session_is_moved_aside_and_reported() {
     let mut app = OpenCADStudio::new_for_test();
     app.prefs.save_file_path = folder.to_string_lossy().into_owned();
     // The copy of the ended session is empty: the move does not read it.
-    let ended = "OpenCADStudio_Drawing1_ended_3.sv$";
-    let running = format!("OpenCADStudio_Drawing1_{}_3.sv$", super::autosave_session());
+    let ended = "QCargasCAD_Drawing1_ended_3.sv$";
+    let running = format!("QCargasCAD_Drawing1_{}_3.sv$", super::autosave_session());
     let other = "notes.txt";
     std::fs::write(folder.join(ended), b"").unwrap();
     std::fs::write(folder.join(&running), b"copy").unwrap();
@@ -157,7 +157,7 @@ fn the_copy_of_an_ended_session_is_moved_aside_and_reported() {
 
     app.recover_ended_session_autosaves();
 
-    let kept = "OpenCADStudio_Drawing1_ended_3.ocs-recovered.sv$";
+    let kept = "QCargasCAD_Drawing1_ended_3.ocs-recovered.sv$";
     let mut names: Vec<String> = std::fs::read_dir(&folder)
         .unwrap()
         .map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned())
