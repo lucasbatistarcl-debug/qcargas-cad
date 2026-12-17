@@ -71,7 +71,12 @@ impl OpenCADStudio {
     /// Whether anything changed since the window opened or Apply was pressed.
     pub(super) fn options_dirty(&self) -> bool {
         match &self.options_dialog.options_saved {
-            Some(saved) => *saved != self.options_snapshot(),
+            Some(saved) => {
+                // Which page is shown is remembered, but it is not a change.
+                let mut now = self.options_snapshot();
+                now.config.settings.options_tab = saved.config.settings.options_tab;
+                *saved != now
+            }
             None => false,
         }
     }
@@ -184,6 +189,16 @@ mod tests {
         let _ = app.update(Message::Options(OptionsMsg::Close));
         assert_eq!(app.prefs.zoom_factor, before);
         assert_eq!(app.active_modal, None);
+        assert!(!app.options_dirty());
+    }
+
+    #[test]
+    fn looking_at_another_page_is_not_a_change() {
+        use crate::ui::window::options::OptionsTab;
+        let mut app = app();
+        let _ = app.update(Message::Options(OptionsMsg::Open));
+        let _ = app.update(Message::Options(OptionsMsg::TabChanged(OptionsTab::Display)));
+        assert_eq!(app.prefs.options_tab, OptionsTab::Display);
         assert!(!app.options_dirty());
     }
 

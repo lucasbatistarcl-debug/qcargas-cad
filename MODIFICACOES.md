@@ -2,7 +2,7 @@
 
 Base: [Open CAD Studio v2026.51](https://github.com/HakanSeven12/OpenCADStudio/releases/tag/v2026.51), GPL-3.0-or-later.
 
-## 2026.51.1 (16/12/2026)
+## 2026.51.1 (17/12/2026)
 
 - Nome, logo e ícones do QCargas CAD.
 - Pasta de configurações, registro do Windows e instalador próprios: convive com o Open CAD Studio no mesmo PC.
@@ -12,6 +12,9 @@ Base: [Open CAD Studio v2026.51](https://github.com/HakanSeven12/OpenCADStudio/r
 - Logo própria na página inicial (`marca/logo-inicio.mjs` gera as versões clara e escura).
 - Temas: QCARGAS CAD (preto e laranja, o padrão; branco e laranja), Claro, Escuro, Basic (Nord), Preto e Branco (Fusion Black), Branco e Preto (Fusion White), Preto (Moonfly) e Personalizado. Os demais saíram.
 - Tela Sobre com os créditos, a licença e o endereço do código-fonte.
+- Interface inteira em português: 5.086 textos que faltavam foram traduzidos (`locales/pt-BR`). Nomes de comandos e opções entre colchetes continuam em inglês, como são digitados.
+- Barra de rolagem das janelas na cor do tema.
+- Opções: trocar de página não aparece mais como alteração não aplicada.
 
 ## Como trazer uma versão nova do projeto original
 
