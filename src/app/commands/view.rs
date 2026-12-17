@@ -2992,6 +2992,16 @@ inventory::submit!(crate::app::commands::AppCommandPrefix {
     start: start_vports_args,
 });
 
+/// The names COLORSCHEME takes.
+fn theme_list() -> String {
+    crate::app::config::all_themes()
+        .iter()
+        .map(|theme| crate::ui::interface_settings::theme_label(&theme.to_string()))
+        .chain(std::iter::once("SYSTEM".to_string()))
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
 /// ── Color Scheme / Theme selector ─────────────────────────────
 fn start_colorscheme_prompt(app: &mut OpenCADStudio, _command_text: &str, i: usize) -> Option<Task<Message>> {
     use crate::command::ValuePromptCommand;
@@ -3001,10 +3011,7 @@ fn start_colorscheme_prompt(app: &mut OpenCADStudio, _command_text: &str, i: usi
     );
     app.command_line.push_output(&crate::tf!(
         "Available themes: {}",
-        "DARK LIGHT DRACULA NORD SOLARIZED_LIGHT SOLARIZED_DARK \
-         GRUVBOX_LIGHT GRUVBOX_DARK TOKYONIGHT TOKYONIGHTSTORM TOKYONIGHTLIGHT \
-         KANAGAWAWAVE KANAGAWADRAGON KANAGAWALOTUS MOONFLY NIGHTFLY OXOCARBON FERRA \
-         SYSTEM (follows the OS or browser color scheme)",
+        theme_list(),
     ));
     app.command_line.push_info(&crate::tf!(
         "Current color scheme: <{}>",
@@ -3033,11 +3040,7 @@ fn start_colorscheme_args(app: &mut OpenCADStudio, command_text: &str, _i: usize
     }
     if upper_sub == "LIST" || upper_sub == "?" {
         app.command_line.push_output(&crate::tf!("Available themes: {}",
-            "DARK LIGHT DRACULA NORD SOLARIZED_LIGHT SOLARIZED_DARK \
-             GRUVBOX_LIGHT GRUVBOX_DARK TOKYONIGHT TOKYONIGHTSTORM TOKYONIGHTLIGHT \
-             KANAGAWAWAVE KANAGAWADRAGON KANAGAWALOTUS MOONFLY NIGHTFLY OXOCARBON FERRA \
-             FUSION_BLACK FUSION_WHITE STUDIO_DARK \
-             SYSTEM (follows the OS or browser color scheme)",
+            theme_list(),
         ));
         return Some(Task::none());
     }

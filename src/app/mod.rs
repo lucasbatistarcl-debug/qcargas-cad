@@ -3052,8 +3052,7 @@ impl OpenCADStudio {
             theme: ThemeState {
                 default_bg_color: None,
                 default_paper_bg_color: None,
-                // Color scheme (default: Oxocarbon)
-                active_theme: Theme::Oxocarbon,
+                active_theme: config::UiThemeConfig::default().to_iced(),
                 ui_theme: config::UiThemeConfig::default(),
                 theme_color_inputs: config::UiThemePalette::default().hex_values(),
                 model_space: config::ModelSpaceThemeConfig::default(),

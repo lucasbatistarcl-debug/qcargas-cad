@@ -487,17 +487,20 @@ pub struct UiThemePalette {
     pub danger: [u8; 3],
 }
 
-/// Every theme the user may pick: iced's built-ins followed by the Fusion
-/// pair. The Fusion themes are `Theme::Custom`, so they are not in
-/// `iced::Theme::ALL`; anything enumerating themes for display or for test
-/// coverage must use this instead, or they silently vanish from the list.
+/// Os temas que a pessoa pode escolher, na ordem da lista (o primeiro é o padrão).
+/// Os nomes mostrados estão em [`crate::ui::interface_settings::theme_label`].
 pub fn all_themes() -> Vec<iced::Theme> {
-    iced::Theme::ALL
-        .iter()
-        .cloned()
-        .chain(crate::ui::style::fusion_theme::fusion_themes())
-        .chain(crate::ui::style::studio_theme::studio_themes())
-        .collect()
+    use crate::ui::style::{fusion_theme, qcargas_theme};
+    vec![
+        qcargas_theme::preto_laranja(),
+        qcargas_theme::branco_laranja(),
+        iced::Theme::Light,
+        iced::Theme::Dark,
+        iced::Theme::Nord,
+        fusion_theme::fusion_black(),
+        fusion_theme::fusion_white(),
+        iced::Theme::Moonfly,
+    ]
 }
 
 pub fn rgb_to_hex(rgb: [u8; 3]) -> String {
@@ -610,7 +613,7 @@ pub struct ModelSpaceThemeConfig {
 
 impl Default for UiThemeConfig {
     fn default() -> Self {
-        let theme = iced::Theme::Oxocarbon;
+        let theme = crate::ui::style::qcargas_theme::preto_laranja();
         Self {
             name: theme.to_string(),
             palette: UiThemePalette::from_iced(theme.seed()),
@@ -626,14 +629,14 @@ impl UiThemeConfig {
         } else if self.name.eq_ignore_ascii_case("System") {
             resolve_system_theme()
         } else {
-            builtin_theme(&self.name).unwrap_or(iced::Theme::Oxocarbon)
+            builtin_theme(&self.name).unwrap_or_else(crate::ui::style::qcargas_theme::preto_laranja)
         }
     }
 }
 
 impl Default for UiThemePalette {
     fn default() -> Self {
-        Self::from_iced(iced::Theme::Oxocarbon.seed())
+        Self::from_iced(crate::ui::style::qcargas_theme::preto_laranja().seed())
     }
 }
 

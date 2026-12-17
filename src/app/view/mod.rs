@@ -1198,7 +1198,9 @@ impl OpenCADStudio {
             .into()
         } else if tab.is_start {
             let page = start_page_view(
-                &self.start_feeds.patrons,
+                crate::ui::style::common::wcag_luminance(crate::ui::style::chrome::page(
+                    &self.theme.active_theme,
+                )) > 0.5,
                 &self.start_feeds.videos,
                 self.start_feeds.videos_loading,
                 &self.start_feeds.video_thumbs,
@@ -5685,7 +5687,7 @@ fn start_action_shape(mut style: button::Style) -> button::Style {
 }
 
 pub(super) fn start_page_view<'a>(
-    patrons: &'a [(String, i64)],
+    light: bool,
     videos: &'a [crate::videos::VideoEntry],
     videos_loading: bool,
     video_thumbs: &'a std::collections::HashMap<String, iced::widget::image::Handle>,
@@ -5704,7 +5706,7 @@ pub(super) fn start_page_view<'a>(
 ) -> Element<'a, Message> {
     responsive(move |size| {
         start_page_content(
-            patrons,
+            light,
             videos,
             videos_loading,
             video_thumbs,
@@ -5738,7 +5740,7 @@ pub(super) struct StartPanels {
 }
 
 fn start_page_content<'a>(
-    _patrons: &'a [(String, i64)],
+    light: bool,
     videos: &'a [crate::videos::VideoEntry],
     videos_loading: bool,
     video_thumbs: &'a std::collections::HashMap<String, iced::widget::image::Handle>,
@@ -5757,9 +5759,14 @@ fn start_page_content<'a>(
     shown: StartPanels,
 ) -> Element<'a, Message> {
     let show_recent = shown.recent;
-    let headline = text("QCargas CAD")
-        .size(crate::ui::style::start_metrics::HEADLINE)
-        .style(start_primary_style);
+    // Uma vez só: cada Handle novo faria a imagem ser decodificada de novo.
+    static LOGO: std::sync::LazyLock<[iced::widget::image::Handle; 2]> = std::sync::LazyLock::new(|| {
+        [
+            iced::widget::image::Handle::from_bytes(&include_bytes!("../../../assets/logo-inicio-escuro.png")[..]),
+            iced::widget::image::Handle::from_bytes(&include_bytes!("../../../assets/logo-inicio-claro.png")[..]),
+        ]
+    });
+    let headline = iced::widget::image(LOGO[usize::from(light)].clone()).width(464.0);
 
     // Plain outlined button (Open / New / Help / Contribute).
     let outline_btn = |label: String, msg: Message| {
@@ -5868,21 +5875,13 @@ fn start_page_content<'a>(
         .row_h(44.0)
         .report_natural_width(action_width_out.clone());
 
-    let credito = text("Versão modificada do Open CAD Studio · GPL-3.0") // projeto original
-        .size(crate::ui::style::text::UI_LARGE)
-        .style(start_muted_style);
-
     let content = column![
         Space::new().height(iced::Length::Fixed(28.0)),
-        container(crate::ui::icons::logo(false, 72.0, 72.0)).center_x(Fill),
-        Space::new().height(iced::Length::Fixed(crate::ui::style::start_metrics::GAP_L)),
         container(headline).center_x(Fill),
         Space::new().height(iced::Length::Fixed(22.0)),
         container(primary_row).center_x(Fill),
         Space::new().height(iced::Length::Fixed(crate::ui::style::start_metrics::GAP_L)),
         container(secondary_row).center_x(Fill),
-        Space::new().height(iced::Length::Fixed(crate::ui::style::start_metrics::GAP_L)),
-        container(credito).center_x(Fill),
         Space::new().height(iced::Length::Fixed(52.0)),
     ]
     .spacing(0)
@@ -7011,7 +7010,7 @@ mod tests {
     #[test]
     fn recent_limit_plus_step_survives_an_overflowing_input() {
         let _ = start_page_content(
-            &[],
+            false,
             &[],
             false,
             &std::collections::HashMap::new(),

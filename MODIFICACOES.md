@@ -9,6 +9,8 @@ Base: [Open CAD Studio v2026.51](https://github.com/HakanSeven12/OpenCADStudio/r
 - Instalador em português.
 - Atualizações e relatos de erro apontam para este repositório. Ajuda, fontes e plugins continuam nos do projeto original.
 - Página inicial sem doações, patrocinadores, Reddit e versão web. Vídeos e discussões do projeto original começam desligados (Opções) e, desligados, nada é baixado.
+- Logo própria na página inicial (`marca/logo-inicio.mjs` gera as versões clara e escura).
+- Temas: QCARGAS CAD (preto e laranja, o padrão; branco e laranja), Claro, Escuro, Basic (Nord), Preto e Branco (Fusion Black), Branco e Preto (Fusion White), Preto (Moonfly) e Personalizado. Os demais saíram.
 - Tela Sobre com os créditos, a licença e o endereço do código-fonte.
 
 ## Como trazer uma versão nova do projeto original

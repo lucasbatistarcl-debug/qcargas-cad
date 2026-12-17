@@ -13,6 +13,7 @@ pub mod panel_icons;
 pub mod panel_look;
 pub mod plotstyle;
 pub mod point_style;
+pub mod qcargas_theme;
 pub mod readable;
 pub mod ribbon_metrics;
 pub mod scale_manager;

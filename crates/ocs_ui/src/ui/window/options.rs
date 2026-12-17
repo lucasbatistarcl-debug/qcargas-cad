@@ -390,12 +390,7 @@ pub fn view_window<'a>(
         .map(ToString::to_string)
         .chain(std::iter::once("Custom".to_string()))
         .map(|value| Labelled {
-            label: match value.as_str() {
-                "Light" => crate::t!("Light").into_owned(),
-                "Dark" => crate::t!("Dark").into_owned(),
-                "Custom" => crate::t!("Custom").into_owned(),
-                _ => value.clone(),
-            },
+            label: crate::ui::interface_settings::theme_label(&value),
             value,
         })
         .collect::<Vec<_>>();

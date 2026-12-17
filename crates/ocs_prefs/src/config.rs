@@ -148,38 +148,20 @@ impl Default for ShortcutConfig {
     }
 }
 
-/// Parse a flexible theme name string into an `iced::Theme` variant.
+/// Find a theme by the name shown in the list or by its internal name.
 /// Normalizes by stripping spaces, underscores, and dashes, case-insensitive.
 pub fn parse_theme_name(s: &str) -> Option<iced::Theme> {
-    let clean: String = s
-        .chars()
-        .filter(|c| !c.is_whitespace() && *c != '_' && *c != '-')
-        .flat_map(|c| c.to_uppercase())
-        .collect();
-    match clean.as_str() {
-        "DARK" => Some(iced::Theme::Dark),
-        "LIGHT" => Some(iced::Theme::Light),
-        "DRACULA" => Some(iced::Theme::Dracula),
-        "NORD" => Some(iced::Theme::Nord),
-        "SOLARIZEDLIGHT" => Some(iced::Theme::SolarizedLight),
-        "SOLARIZEDDARK" => Some(iced::Theme::SolarizedDark),
-        "GRUVBOXLIGHT" => Some(iced::Theme::GruvboxLight),
-        "GRUVBOXDARK" => Some(iced::Theme::GruvboxDark),
-        "TOKYONIGHT" => Some(iced::Theme::TokyoNight),
-        "TOKYONIGHTSTORM" => Some(iced::Theme::TokyoNightStorm),
-        "TOKYONIGHTLIGHT" => Some(iced::Theme::TokyoNightLight),
-        "KANAGAWAWAVE" => Some(iced::Theme::KanagawaWave),
-        "KANAGAWADRAGON" => Some(iced::Theme::KanagawaDragon),
-        "KANAGAWALOTUS" => Some(iced::Theme::KanagawaLotus),
-        "MOONFLY" => Some(iced::Theme::Moonfly),
-        "NIGHTFLY" => Some(iced::Theme::Nightfly),
-        "OXOCARBON" => Some(iced::Theme::Oxocarbon),
-        "FERRA" => Some(iced::Theme::Ferra),
-        "FUSIONBLACK" => Some(crate::ui::style::fusion_theme::fusion_black()),
-        "FUSIONWHITE" => Some(crate::ui::style::fusion_theme::fusion_white()),
-        "STUDIODARK" => Some(crate::ui::style::studio_theme::studio_dark()),
-        _ => None,
-    }
+    let clean = |s: &str| -> String {
+        s.chars()
+            .filter(|c| !c.is_whitespace() && *c != '_' && *c != '-')
+            .flat_map(|c| c.to_uppercase())
+            .collect()
+    };
+    let wanted = clean(s);
+    all_themes().into_iter().find(|theme| {
+        let name = theme.to_string();
+        clean(&name) == wanted || clean(&crate::ui::interface_settings::theme_label(&name)) == wanted
+    })
 }
 
 #[derive(Clone, PartialEq, Serialize, Deserialize)]
@@ -272,6 +254,11 @@ impl AppConfig {
         let layout = &mut self.ribbon.layout;
         if layout.toolbar_sets_for_toolbar.is_none() {
             layout.toolbar_sets_for_toolbar = Some(self.settings.ribbon_closed);
+        }
+        // Tema que saiu da lista: volta ao padrão.
+        let name = self.theme.name.as_str();
+        if name != "Custom" && !name.eq_ignore_ascii_case("System") && crate::ui::prefs::builtin_theme(name).is_none() {
+            self.theme = UiThemeConfig { exact_icon_colors: self.theme.exact_icon_colors, ..Default::default() };
         }
     }
 
@@ -784,25 +771,35 @@ mod tests {
     fn test_parse_theme_name() {
         assert_eq!(parse_theme_name("light"), Some(iced::Theme::Light));
         assert_eq!(parse_theme_name("DARK"), Some(iced::Theme::Dark));
+        assert_eq!(parse_theme_name("basic"), Some(iced::Theme::Nord));
+        assert_eq!(parse_theme_name("PRETO"), Some(iced::Theme::Moonfly));
         assert_eq!(
-            parse_theme_name("solarized light"),
-            Some(iced::Theme::SolarizedLight)
+            parse_theme_name("preto_e_branco"),
+            Some(crate::ui::style::fusion_theme::fusion_black())
         );
         assert_eq!(
-            parse_theme_name("tokyo-night-storm"),
-            Some(iced::Theme::TokyoNightStorm)
+            parse_theme_name("qcargas cad branco e laranja"),
+            Some(crate::ui::style::qcargas_theme::branco_laranja())
         );
-        assert_eq!(
-            parse_theme_name("Kanagawa_Lotus"),
-            Some(iced::Theme::KanagawaLotus)
-        );
-        assert_eq!(
-            parse_theme_name("studio dark"),
-            Some(crate::ui::style::studio_theme::studio_dark())
-        );
+        assert_eq!(parse_theme_name("dracula"), None);
         assert_eq!(parse_theme_name("1"), None);
         assert_eq!(parse_theme_name("0"), None);
         assert_eq!(parse_theme_name("nonexistent_theme"), None);
+    }
+
+    #[test]
+    fn um_tema_que_saiu_da_lista_volta_ao_padrao_e_os_outros_ficam() {
+        for (salvo, esperado) in [
+            ("Oxocarbon", UiThemeConfig::default().name.as_str()),
+            ("Nord", "Nord"),
+            ("Custom", "Custom"),
+            ("System", "System"),
+        ] {
+            let mut config = AppConfig::default();
+            config.theme.name = salvo.to_string();
+            config.migrate();
+            assert_eq!(config.theme.name, esperado);
+        }
     }
 
     /// The old guard checked the BYTE length (`value.len() != 6`) but sliced

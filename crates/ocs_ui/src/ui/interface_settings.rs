@@ -128,6 +128,11 @@ pub fn theme_label(name: &str) -> String {
         "Light" => crate::t!("Light").into_owned(),
         "Dark" => crate::t!("Dark").into_owned(),
         "Custom" => crate::t!("Custom").into_owned(),
+        // Nomes do QCargas CAD; o nome interno continua o gravado nas configurações.
+        "Nord" => "Basic".to_string(),
+        "Fusion Black" => "Preto e Branco".to_string(),
+        "Fusion White" => "Branco e Preto".to_string(),
+        "Moonfly" => "Preto".to_string(),
         _ => name.to_string(),
     }
 }
