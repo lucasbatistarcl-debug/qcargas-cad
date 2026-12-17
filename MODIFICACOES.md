@@ -8,7 +8,7 @@ Base: [Open CAD Studio v2026.51](https://github.com/HakanSeven12/OpenCADStudio/r
 - Pasta de configurações, registro do Windows e instalador próprios: convive com o Open CAD Studio no mesmo PC.
 - Instalador em português.
 - Atualizações e relatos de erro apontam para este repositório. Ajuda, fontes e plugins continuam nos do projeto original.
-- Página inicial sem doações, patrocinadores, Reddit e versão web. Vídeos e discussões do projeto original começam desligados (Opções).
+- Página inicial sem doações, patrocinadores, Reddit e versão web. Vídeos e discussões do projeto original começam desligados (Opções) e, desligados, nada é baixado.
 - Tela Sobre com os créditos, a licença e o endereço do código-fonte.
 
 ## Como trazer uma versão nova do projeto original

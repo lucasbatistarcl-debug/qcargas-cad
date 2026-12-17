@@ -4293,7 +4293,7 @@ impl OpenCADStudio {
         // requests would otherwise sit on the async executor and hold up the
         // rest of the boot tasks (the Start page waited on it).
         #[cfg(not(target_arch = "wasm32"))]
-        let videos_fetch = {
+        let videos_fetch = if s.prefs.start_tutorials {
             s.set_videos(crate::videos::load_cached());
             s.start_feeds.videos_loading = true;
             let (tx, rx) = iced::futures::channel::oneshot::channel();
@@ -4307,13 +4307,16 @@ impl OpenCADStudio {
                 },
                 |v0| Message::StartPage(StartPageMsg::VideosFetched(v0)),
             )
+        } else {
+            // QCargas CAD: painel desligado não baixa nada; ligado em Opções, vale na próxima abertura.
+            Task::none()
         };
         #[cfg(target_arch = "wasm32")]
         let videos_fetch = Task::none();
         // GitHub Discussions: seed from the last successful fetch, then refresh
         // the public feed and pinned section on a background thread.
         #[cfg(not(target_arch = "wasm32"))]
-        let discussions_fetch = {
+        let discussions_fetch = if s.prefs.start_discussions {
             s.start_feeds.discussions = crate::discussions::load_cached();
             s.start_feeds.discussions_loading = true;
             let (tx, rx) = iced::futures::channel::oneshot::channel();
@@ -4327,6 +4330,9 @@ impl OpenCADStudio {
                 },
                 |v0| Message::StartPage(StartPageMsg::DiscussionsFetched(v0)),
             )
+        } else {
+            // QCargas CAD: painel desligado não baixa nada; ligado em Opções, vale na próxima abertura.
+            Task::none()
         };
         #[cfg(target_arch = "wasm32")]
         let discussions_fetch = Task::none();
