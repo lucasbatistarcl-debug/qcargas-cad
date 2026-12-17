@@ -28,7 +28,7 @@ use OpenCADStudio::io::single_instance;
 /// Name of the real GUI binary inside `Contents/MacOS/`, sibling to this
 /// launcher. Must match the packaging script's bundle assembly step.
 #[cfg(target_os = "macos")]
-const REAL_BINARY_NAME: &str = "OpenCADStudio-App";
+const REAL_BINARY_NAME: &str = "QCargasCAD-App";
 
 /// How long to wait, after `applicationDidFinishLaunching:`, for an
 /// `application:openURLs:` callback before concluding this particular launch

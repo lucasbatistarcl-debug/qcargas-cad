@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build, sign, notarize and package OpenCADStudio.app + .dmg for macOS arm64.
+# Build, sign, notarize and package QCargas CAD.app + .dmg for macOS.
 #
 # Mirrors the `build-macos` job in .github/workflows/release.yml, then goes
 # further: instead of the CI's ad-hoc signature it produces a Developer ID
@@ -13,13 +13,17 @@
 #                   from the keychain when unset. Set to "-" for an ad-hoc
 #                   build (CI parity, no notarization).
 #   NOTARY_PROFILE  notarytool keychain profile. Unset → skip notarization.
+#   TARGET          aarch64-apple-darwin (default, Apple Silicon) or
+#                   x86_64-apple-darwin (Intel).
 #   VERSION         Bundle version. Default: version from Cargo.toml.
 #
-# Output: dist/OpenCADStudio.app and dist/OpenCADStudio-v<VERSION>-macos-arm64.dmg
+# Output: dist/QCargas CAD.app and dist/QCargasCAD-v<VERSION>-macos-<arm64|x86_64>.dmg
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-TARGET=aarch64-apple-darwin
+TARGET="${TARGET:-aarch64-apple-darwin}"
+ARCH="${TARGET%%-*}"
+[ "$ARCH" = aarch64 ] && ARCH=arm64
 DIST=dist
 VERSION="${VERSION:-$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)}"
 
@@ -31,12 +35,12 @@ fi
 echo "==> Version $VERSION, signing as: $DEVELOPER_ID"
 
 echo "==> cargo build (app + thumbnailer staticlib + launcher)"
-cargo build --release --target "$TARGET"
+cargo build --locked --release --target "$TARGET"
 # The staticlib crate-type is only emitted when the crate is built as a
 # target (as a plain dependency cargo produces just the rlib).
-cargo build --release --target "$TARGET" -p dwg-thumbnailer
+cargo build --locked --release --target "$TARGET" -p dwg-thumbnailer
 # CFBundleExecutable (#1039) — see src/bin/ocs_launcher.rs.
-cargo build --release --target "$TARGET" --bin ocs_launcher
+cargo build --locked --release --target "$TARGET" --bin ocs_launcher
 
 echo "==> icons"
 rm -rf "$DIST" && mkdir -p "$DIST"
@@ -67,7 +71,7 @@ EXT="$DIST/DWGThumbnail.appex"
 rm -rf "$EXT" && mkdir -p "$EXT/Contents/MacOS"
 swiftc \
     -sdk "$(xcrun --sdk macosx --show-sdk-path)" \
-    -target arm64-apple-macos11 \
+    -target "$ARCH-apple-macos11" \
     -O -parse-as-library -application-extension \
     -module-name DWGThumbnail \
     -import-objc-header crates/dwg-thumbnailer/macos/dwg_thumbnailer.h \
@@ -81,12 +85,12 @@ swiftc \
 sed "s/__VERSION__/$VERSION/g" crates/dwg-thumbnailer/macos/Info.plist > "$EXT/Contents/Info.plist"
 
 echo "==> assemble .app"
-APP="$DIST/OpenCADStudio.app"
+APP="$DIST/QCargas CAD.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/PlugIns"
-cp "target/$TARGET/release/ocs_launcher" "$APP/Contents/MacOS/OpenCADStudio"
-cp "target/$TARGET/release/OpenCADStudio" "$APP/Contents/MacOS/OpenCADStudio-App"
-chmod +x "$APP/Contents/MacOS/OpenCADStudio" "$APP/Contents/MacOS/OpenCADStudio-App"
+cp "target/$TARGET/release/ocs_launcher" "$APP/Contents/MacOS/QCargasCAD"
+cp "target/$TARGET/release/OpenCADStudio" "$APP/Contents/MacOS/QCargasCAD-App"
+chmod +x "$APP/Contents/MacOS/QCargasCAD" "$APP/Contents/MacOS/QCargasCAD-App"
 cp "$DIST/AppIcon.icns" "$DIST/DWG.icns" "$DIST/DXF.icns" "$APP/Contents/Resources/"
 cp -R "$EXT" "$APP/Contents/PlugIns/"
 bash plugins/opencad-python/tools/stage-bundled.sh \
@@ -102,7 +106,7 @@ if [ "$DEVELOPER_ID" = "-" ]; then
     # Sign inside out so the extension retains its sandbox entitlement.
     # Ad-hoc signing cannot be notarized.
     codesign --force --sign - --timestamp=none \
-        "$APP/Contents/MacOS/OpenCADStudio-App"
+        "$APP/Contents/MacOS/QCargasCAD-App"
     codesign --force --sign - --timestamp=none \
         "$APP/Contents/Resources/plugins/opencad.python/libopencad_python.dylib"
     if [ -d "$APP/Contents/Resources/plugins/opencad.lisp_and_ide" ]; then
@@ -120,7 +124,7 @@ else
     # required for the QuickLook extension. Use hardened runtime
     # and a secure timestamp on every layer for notarization.
     codesign --force --timestamp --options runtime \
-        -s "$DEVELOPER_ID" "$APP/Contents/MacOS/OpenCADStudio-App"
+        -s "$DEVELOPER_ID" "$APP/Contents/MacOS/QCargasCAD-App"
     codesign --force --timestamp --options runtime \
         -s "$DEVELOPER_ID" \
         "$APP/Contents/Resources/plugins/opencad.python/libopencad_python.dylib"
@@ -143,7 +147,7 @@ codesign -d --entitlements - --xml "$APP/Contents/PlugIns/DWGThumbnail.appex" \
     | python3 -c 'import io, plistlib, sys; assert plistlib.load(io.BytesIO(sys.stdin.buffer.read())).get("com.apple.security.app-sandbox") is True'
 
 echo "==> dmg"
-DMG="$DIST/OpenCADStudio-v$VERSION-macos-arm64.dmg"
+DMG="$DIST/QCargasCAD-v$VERSION-macos-$ARCH.dmg"
 rm -f "$DMG"
 
 # Stage the app next to the install-location shortcut (#769).
@@ -154,7 +158,7 @@ cp -R "$APP" "$STAGING/"
 ln -s /Applications "$STAGING/Applications"
 
 for i in 1 2 3 4 5; do
-    if hdiutil create -volname "Open CAD Studio" -srcfolder "$STAGING" -ov -format UDZO "$DMG"; then
+    if hdiutil create -volname "QCargas CAD" -srcfolder "$STAGING" -ov -format UDZO "$DMG"; then
         break
     fi
     rm -f "$DMG"

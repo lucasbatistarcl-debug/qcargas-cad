@@ -2,14 +2,24 @@
 
 # QCargas CAD
 
-CAD 2D e 3D gratuito para Windows. Abre, edita e salva desenhos **DWG** e **DXF**, em português.
+CAD 2D e 3D gratuito para Windows e Mac. Abre, edita e salva desenhos **DWG** e **DXF**, em português.
 
 **[Baixar a última versão](https://github.com/lucasbatistarcl-debug/qcargas-cad/releases/latest)**
 
-- `…-installer.msi`: instala no PC, com atalho e ícones nos arquivos DWG e DXF.
-- `…-portable.exe`: abre direto, sem instalar.
+- **Windows**
+  - `…-windows-x86_64-installer.msi`: instala no PC, com atalho e ícones nos arquivos DWG e DXF.
+  - `…-windows-x86_64-portable.exe`: abre direto, sem instalar.
+- **Mac** (macOS 11 ou mais novo): abra o arquivo e arraste o QCargas CAD para **Aplicativos**.
+  - `…-macos-arm64.dmg`: Mac com chip Apple (M1 em diante).
+  - `…-macos-x86_64.dmg`: Mac com processador Intel.
 
-O Windows pode mostrar "O Windows protegeu o computador", porque o programa ainda não tem assinatura digital. Clique em **Mais informações** e em **Executar assim mesmo**.
+## Aviso ao abrir pela primeira vez
+
+O programa ainda não tem assinatura digital, por isso o sistema avisa.
+
+**Windows:** pode mostrar "O Windows protegeu o computador". Clique em **Mais informações** e em **Executar assim mesmo**.
+
+**Mac:** tente abrir uma vez e feche o aviso. Depois vá em **Ajustes do Sistema → Privacidade e Segurança**, desça até o QCargas CAD e clique em **Abrir Mesmo Assim**.
 
 O QCargas CAD está em desenvolvimento. Guarde cópias dos desenhos importantes. Para relatar um erro, abra um [aviso](https://github.com/lucasbatistarcl-debug/qcargas-cad/issues).
 

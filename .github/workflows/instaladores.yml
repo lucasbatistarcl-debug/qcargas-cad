@@ -1,0 +1,160 @@
+# Compila o QCargas CAD para Windows (programa portátil e instalador) e para Mac (.dmg de chip Apple e de Intel).
+# Etiqueta v* = cria a versão para baixar; "Run workflow" = só compila e guarda os arquivos por 7 dias.
+name: Instaladores
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        with:
+          toolchain: stable
+
+      - name: Ícones dos arquivos DWG e DXF
+        shell: pwsh
+        run: |
+          foreach ($t in 'dwg', 'dxf') {
+            magick -background none -density 1536 "assets/mimetypes/image-vnd.$t.svg" `
+              -define icon:auto-resize=16,24,32,48,64,128,256 "packaging/windows/$t.ico"
+          }
+
+      - name: Compilar
+        shell: bash
+        run: |
+          cargo build --locked --release
+          cargo build --locked --release -p dwg-thumbnailer-win
+          bash plugins/opencad-lisp-and-ide/tools/stage-bundled.sh target/release/plugins/opencad.lisp_and_ide
+
+      - name: Instalador
+        shell: pwsh
+        run: |
+          $v = (Select-String -Path Cargo.toml -Pattern '^version = "20(\d+)\.(\d+)\.(\d+)"').Matches[0].Groups
+          $msi = "$($v[1].Value).$([int]$v[2].Value).$($v[3].Value)"
+          $nome = "QCargasCAD-v20$($v[1].Value).$($v[2].Value).$($v[3].Value)-windows-x86_64"
+          $obj = Join-Path $PWD 'packaging\windows\'
+          & (Join-Path $env:WIX 'bin\candle.exe') -arch x64 "-dVersion=$msi" `
+            '-dSource=target\release\OpenCADStudio.exe' '-dThumbDll=target\release\dwg_thumbnailer_win.dll' `
+            '-dIcon=packaging\windows\AppIcon.ico' '-dLicense=packaging\windows\License.rtf' `
+            '-dLispPluginDir=target\release\plugins\opencad.lisp_and_ide' `
+            packaging\windows\main.wxs packaging\windows\ui.wxs -out $obj
+          if ($LASTEXITCODE -ne 0) { throw 'candle falhou' }
+          New-Item -ItemType Directory -Force saida | Out-Null
+          & (Join-Path $env:WIX 'bin\light.exe') "$($obj)main.wixobj" "$($obj)ui.wixobj" -ext WixUIExtension -spdb `
+            -cultures:pt-br -loc packaging\windows\strings.pt-BR.wxl -out "saida\$nome-installer.msi"
+          if ($LASTEXITCODE -ne 0) { throw 'light falhou' }
+          Copy-Item target\release\OpenCADStudio.exe "saida\$nome-portable.exe"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: QCargasCAD-windows
+          path: saida/*
+          retention-days: 7
+
+  # Os dois saem do computador com chip Apple; o de Intel é conferido pelo Rosetta.
+  mac:
+    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: arm64, target: aarch64-apple-darwin }
+          - { arch: x86_64, target: x86_64-apple-darwin }
+    env:
+      TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        with:
+          toolchain: stable
+          targets: ${{ matrix.target }}
+
+      - name: Compilar e montar o .dmg
+        env:
+          DEVELOPER_ID: '-' # sem conta de desenvolvedor da Apple
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+        run: |
+          brew install librsvg
+          bash packaging/build_macos_signed.sh
+
+      - name: Conferir o .dmg e abrir o programa
+        timeout-minutes: 15
+        env:
+          OCS_HANDSHAKE_TIMEOUT: '180'
+        run: |
+          [ "$TARGET" = aarch64-apple-darwin ] || softwareupdate --install-rosetta --agree-to-license || true
+          mkdir -p montado telas
+          hdiutil attach -readonly -nobrowse -mountpoint montado dist/*.dmg
+          app="montado/QCargas CAD.app"
+          test "$(readlink montado/Applications)" = /Applications
+          codesign --verify --deep --strict "$app"
+          python3 docs/automation/mcp_handshake.py "$app/Contents/MacOS/QCargasCAD"
+          open -a "$PWD/$app"
+          sleep 60
+          screencapture -x telas/inicio.png || true
+          open -a "$PWD/$app" tests/fixtures/plot/page-setups-metric.dwg
+          sleep 45
+          screencapture -x telas/desenho.png || true
+          pgrep -fl QCargasCAD-App
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: telas-mac-${{ matrix.arch }}
+          path: telas
+          retention-days: 7
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: QCargasCAD-mac-${{ matrix.arch }}
+          path: dist/*.dmg
+          retention-days: 7
+
+  publicar:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, mac]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: QCargasCAD-*
+          merge-multiple: true
+          path: saida
+
+      - name: Publicar a versão
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cat > notas.md <<FIM
+          **Windows**
+          - \`windows-x86_64-installer.msi\`: instala no PC.
+          - \`windows-x86_64-portable.exe\`: abre direto, sem instalar.
+
+          **Mac** (macOS 11 ou mais novo): abra o arquivo e arraste o QCargas CAD para Aplicativos.
+          - \`macos-arm64.dmg\`: Mac com chip Apple (M1 em diante).
+          - \`macos-x86_64.dmg\`: Mac com processador Intel.
+
+          O programa ainda não tem assinatura digital, por isso o sistema avisa na primeira vez:
+          - **Windows**: clique em **Mais informações** e em **Executar assim mesmo**.
+          - **Mac**: tente abrir uma vez, depois vá em **Ajustes do Sistema → Privacidade e Segurança** e clique em **Abrir Mesmo Assim**.
+
+          [O que mudou](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/MODIFICACOES.md) · [Código-fonte desta versão](https://github.com/$GITHUB_REPOSITORY/tree/$GITHUB_REF_NAME)
+          FIM
+          gh release create "$GITHUB_REF_NAME" saida/* --title "QCargas CAD ${GITHUB_REF_NAME#v}" --notes-file notas.md
