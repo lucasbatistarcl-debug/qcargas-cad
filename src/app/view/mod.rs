@@ -5738,7 +5738,7 @@ pub(super) struct StartPanels {
 }
 
 fn start_page_content<'a>(
-    patrons: &'a [(String, i64)],
+    _patrons: &'a [(String, i64)],
     videos: &'a [crate::videos::VideoEntry],
     videos_loading: bool,
     video_thumbs: &'a std::collections::HashMap<String, iced::widget::image::Handle>,
@@ -5874,6 +5874,8 @@ fn start_page_content<'a>(
 
     let content = column![
         Space::new().height(iced::Length::Fixed(28.0)),
+        container(crate::ui::icons::logo(false, 72.0, 72.0)).center_x(Fill),
+        Space::new().height(iced::Length::Fixed(crate::ui::style::start_metrics::GAP_L)),
         container(headline).center_x(Fill),
         Space::new().height(iced::Length::Fixed(22.0)),
         container(primary_row).center_x(Fill),
