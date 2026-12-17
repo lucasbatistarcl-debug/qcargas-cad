@@ -348,6 +348,18 @@ fn catalog_ids(source: &str) -> Option<(&'static str, &'static str)> {
     })
 }
 
+/// Portuguese for `t!`/`tf!` sources the shared catalog does not list:
+/// `pt_extra.tsv` holds one `source<TAB>translation` per line.
+fn portuguese_extra(source: &str) -> Option<&'static str> {
+    static EXTRA: OnceLock<rustc_hash::FxHashMap<&str, &str>> = OnceLock::new();
+    let extra = EXTRA.get_or_init(|| {
+        include_str!("pt_extra.tsv").lines().filter_map(|line| line.split_once('\t')).collect()
+    });
+    let found = *extra.get(source)?;
+    let languages = loader().current_languages();
+    languages.first().is_some_and(|tag| tag.language.as_str() == "pt").then_some(found)
+}
+
 /// Translate an application-facing source label from the complete UI catalog.
 ///
 /// Stable semantic ids remain preferable for new code. This compatibility
@@ -360,7 +372,8 @@ pub fn translate(source: impl AsRef<str>) -> Cow<'static, str> {
         Some((message_id, attribute_id)) => {
             Cow::Borrowed(cached_translation(source, message_id, attribute_id))
         }
-        None => Cow::Owned(source.to_string()),
+        None => portuguese_extra(source)
+            .map_or_else(|| Cow::Owned(source.to_string()), Cow::Borrowed),
     }
 }
 
@@ -406,7 +419,7 @@ pub fn translate_args(source: impl AsRef<str>, args: &[(&str, String)]) -> Cow<'
         .map(|(message_id, attribute_id)| {
             cached_translation(source, message_id, attribute_id).to_string()
         })
-        .unwrap_or_else(|| source.to_string());
+        .unwrap_or_else(|| portuguese_extra(source).unwrap_or(source).to_string());
     for (name, value) in args {
         replace_if_present(&mut translated, &format!("__ocs_arg_{name}__"), value);
         replace_if_present(&mut translated, &format!("%{{{name}}}"), value);
@@ -420,13 +433,19 @@ pub fn translate_args(source: impl AsRef<str>, args: &[(&str, String)]) -> Cow<'
 /// sentence. File names, handles, counts, and command values therefore remain
 /// data instead of being sent through translation.
 pub fn translate_format(template: &str, rendered: String) -> Cow<'static, str> {
-    let Some((message_id, attribute_id)) = catalog_ids(template) else {
+    let translated = match catalog_ids(template) {
+        Some((message_id, attribute_id)) => {
+            Some(cached_translation(template, message_id, attribute_id))
+        }
+        None => portuguese_extra(template),
+    };
+    let Some(translated) = translated else {
         return Cow::Owned(rendered);
     };
     let Some(values) = format_values(template, &rendered) else {
         return Cow::Owned(rendered);
     };
-    let mut translated = cached_translation(template, message_id, attribute_id).to_string();
+    let mut translated = translated.to_string();
     for (index, value) in values.iter().enumerate() {
         replace_if_present(&mut translated, &format!("__ocs_fmt_{index}__"), value);
     }
@@ -721,6 +740,19 @@ mod tests {
     use super::*;
     use rstest::rstest;
     use std::collections::BTreeSet;
+
+    #[test]
+    fn portuguese_extras_keep_every_value_of_their_source() {
+        for line in include_str!("pt_extra.tsv").lines() {
+            let (source, translated) = line.split_once('\t').expect(line);
+            assert!(catalog_ids(source).is_none(), "already in the catalog: {source}");
+            let args = source.matches("%{").count();
+            assert_eq!(args, translated.matches("%{").count(), "{line}");
+            for index in 0..source.matches('{').count() - args {
+                assert!(translated.contains(&format!("__ocs_fmt_{index}__")), "{line}");
+            }
+        }
+    }
 
     #[test]
     fn flip_frame_error_uses_each_locale_catalog() {

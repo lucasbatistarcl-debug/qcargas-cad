@@ -1857,10 +1857,8 @@ pub fn view_window(
                 PlotFlag::FitToPaper,
                 common_area,
             ),
-            // "Scale" intentionally stays untranslated: it would clash with the
-            // ribbon's zoom tool label under the same lookup key.
             drop_row_enabled(
-                Cow::Borrowed("Scale"),
+                t!("Scale"),
                 scale_options,
                 Some(PlotChoice::raw(s.scale.clone())),
                 PlotDlgMsg::Scale,
