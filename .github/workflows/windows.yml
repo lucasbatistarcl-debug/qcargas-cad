@@ -51,7 +51,7 @@ jobs:
             packaging\windows\main.wxs packaging\windows\ui.wxs -out $obj
           if ($LASTEXITCODE -ne 0) { throw 'candle falhou' }
           New-Item -ItemType Directory -Force saida | Out-Null
-          & (Join-Path $env:WIX 'bin\light.exe') "$($obj)main.wixobj" "$($obj)ui.wixobj" -ext WixUIExtension `
+          & (Join-Path $env:WIX 'bin\light.exe') "$($obj)main.wixobj" "$($obj)ui.wixobj" -ext WixUIExtension -spdb `
             -cultures:pt-br -loc packaging\windows\strings.pt-BR.wxl -out "saida\$nome-installer.msi"
           if ($LASTEXITCODE -ne 0) { throw 'light falhou' }
           Copy-Item target\release\OpenCADStudio.exe "saida\$nome-portable.exe"
@@ -67,4 +67,13 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" saida/* --title "QCargas CAD ${GITHUB_REF_NAME#v}" --generate-notes
+        run: |
+          cat > notas.md <<FIM
+          - **\`installer.msi\`**: instala no PC.
+          - **\`portable.exe\`**: abre direto, sem instalar.
+
+          O Windows pode mostrar um aviso, porque o programa ainda não tem assinatura digital: clique em **Mais informações** e em **Executar assim mesmo**.
+
+          [O que mudou](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/MODIFICACOES.md) · [Código-fonte desta versão](https://github.com/$GITHUB_REPOSITORY/tree/$GITHUB_REF_NAME)
+          FIM
+          gh release create "$GITHUB_REF_NAME" saida/* --title "QCargas CAD ${GITHUB_REF_NAME#v}" --notes-file notas.md
