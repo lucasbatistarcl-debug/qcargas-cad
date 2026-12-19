@@ -18,6 +18,7 @@ use iced::widget::{button, column, container, mouse_area, row, text, Space};
 use iced::{Background, Border, Color, Element, Fill, Length, Padding, Theme};
 
 use crate::ui::message::Message;
+use crate::ui::messages::FileOpenMsg;
 use crate::modules::{CadModule, IconKind, RibbonGroup, RibbonItem, ToolDef};
 use crate::ui::properties::{linetype_display_name, lw_options, LinetypeItem};
 
@@ -267,6 +268,13 @@ const TITLE_QAT_ID: &str = "ribbon_title_bar_qat";
 /// The gap between the tab row's blocks, and the tab row's right padding.
 const TAB_ROW_GAP: f32 = 6.0;
 const TAB_BAR_PAD_RIGHT: f32 = 6.0;
+
+/// The button to the QCargas Automático site at the end of the tab row, and
+/// its labels: the first that fits beside the tabs shows.
+const SITE_ID: &str = "ribbon_tab_row_site";
+const SITE_URL: &str = "https://qcargas-rcl.vercel.app/";
+const SITE_LABELS: [&str; 2] = ["IR AO QCARGAS AUTOMÁTICO", "IR AO QCARGAS"];
+const SITE_PAD: f32 = 10.0;
 
 /// The id the tool area of the tab on show reports its bounds under.
 const TOOL_AREA_ID: &str = "ribbon_tool_area";
@@ -1779,11 +1787,21 @@ impl Ribbon {
             )
             .width(Length::Fill),
         );
-        // Without the menu row the search box ends the tab row.
-        if own_ends {
+        // The button to the site ends the tab row; without the menu row the
+        // search box follows it.
+        let site = if closed { None } else { self.site_button(own_ends) };
+        if site.is_some() || own_ends {
+            let search = own_ends.then(|| PosReport::new(TAB_ROW_SEARCH_ID, self.search_box()));
             tab_row = tab_row.push(
-                PosReport::new(TAB_ROW_SEARCH_ID, self.search_box())
-                    .report_width(span.after(), TAB_ROW_GAP + TAB_BAR_PAD_RIGHT),
+                PosReport::new(
+                    SITE_ID,
+                    row![]
+                        .push(site)
+                        .push(search)
+                        .spacing(TAB_ROW_GAP)
+                        .align_y(iced::Center),
+                )
+                .report_width(span.after(), TAB_ROW_GAP + TAB_BAR_PAD_RIGHT),
             );
         }
 
@@ -1871,6 +1889,59 @@ impl Ribbon {
             RIBBON_ID,
             wheel::WheelTabs::new(ribbon, wheel_on).refit_when(|| self.search_fit_stale()),
         )))
+    }
+
+    /// The button that opens the QCargas Automático site in the browser, with
+    /// the longest label that leaves the tabs on one row; `None` when neither
+    /// fits. Until the tabs are first laid out they count as zero wide.
+    fn site_button(&self, beside_search: bool) -> Option<Element<'_, Message>> {
+        let flow = f32::from_bits(self.tab_flow_natural.load(Ordering::Relaxed));
+        let mut room = self.win_w - TAB_ROW_GAP - TAB_BAR_PAD_RIGHT;
+        if !flow.is_nan() {
+            room -= self.tab_span.insets().0 + flow;
+        }
+        if beside_search {
+            room -= self.search_rest_width() + TAB_ROW_GAP;
+        }
+        let label = SITE_LABELS.into_iter().find(|label| {
+            text_width(label, TAB_TEXT_SIZE, iced::Font::default()) + 2.0 * SITE_PAD <= room
+        })?;
+        let button = button(
+            container(
+                text(label)
+                    .size(TAB_TEXT_SIZE)
+                    .line_height(crate::ui::style::text::large_line())
+                    .wrapping(iced::widget::text::Wrapping::None),
+            )
+            .center_y(Fill),
+        )
+        .on_press(Message::FileOpen(FileOpenMsg::OpenUrl(SITE_URL.into())))
+        .height(TAB_H)
+        .padding([0.0, SITE_PAD])
+        .style(|theme: &Theme, status| {
+            let accent = theme.palette().primary.weak;
+            let lit = matches!(status, button::Status::Hovered | button::Status::Pressed);
+            button::Style {
+                // Hovered, away from the text's shade: it stays readable.
+                background: Some(Background::Color(if lit {
+                    chrome::mix(accent.color, accent.text, -0.15)
+                } else {
+                    accent.color
+                })),
+                text_color: accent.text,
+                border: Border {
+                    radius: 2.0.into(),
+                    ..Border::default()
+                },
+                ..Default::default()
+            }
+        });
+        Some(crate::ui::kit::tooltip_gap(
+            button,
+            "Abre o site do QCargas Automático no navegador",
+            iced::widget::tooltip::Position::Bottom,
+            metrics::TIP_GAP,
+        ))
     }
 
     /// The menu row with the search box at its right end.
@@ -3744,6 +3815,53 @@ mod tests {
         assert!(!ribbon
             .search_in_tab_row
             .load(std::sync::atomic::Ordering::Relaxed));
+    }
+
+    #[test]
+    fn the_site_button_opens_the_site_and_never_wraps_the_tabs() {
+        use crate::ui::message::Message;
+        use crate::ui::messages::FileOpenMsg;
+        use std::sync::atomic::Ordering::Relaxed;
+        crate::ui::with_headless_ui(|| {
+            for in_title_bar in [true, false] {
+                let mut ribbon = Ribbon::default();
+                ribbon.set_in_title_bar(in_title_bar);
+                let shown = |ribbon: &mut Ribbon, width: f32, is_start: bool| {
+                    ribbon.set_window_size((width, 900.0));
+                    let mut ui = iced_test::simulator::Simulator::with_size(
+                        iced::Settings::default(),
+                        (width, 260.0),
+                        ribbon.view(None, false, false, is_start, 0, 0, false, None),
+                    );
+                    let label = super::SITE_LABELS
+                        .into_iter()
+                        .find(|label| ui.click(*label).is_ok());
+                    let opens = ui.into_messages().any(|message| {
+                        matches!(message, Message::FileOpen(FileOpenMsg::OpenUrl(url)) if url == super::SITE_URL)
+                    });
+                    assert_eq!(opens, label.is_some());
+                    label
+                };
+                let [long, short] = super::SITE_LABELS;
+                for is_start in [false, true] {
+                    assert_eq!(shown(&mut ribbon, 1920.0, is_start), Some(long));
+                }
+                let mut seen = Vec::new();
+                for width in (300..1920).rev().step_by(20) {
+                    let label = shown(&mut ribbon, width as f32, false);
+                    if label.is_some() {
+                        assert_eq!(
+                            f32::from_bits(ribbon.tab_bar_h.load(Relaxed)),
+                            ribbon.tab_row_h(),
+                            "one row at {width}"
+                        );
+                    }
+                    seen.push(label);
+                }
+                assert!(seen.contains(&Some(short)));
+                assert_eq!(seen.last(), Some(&None));
+            }
+        });
     }
 
     #[test]

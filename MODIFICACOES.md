@@ -2,6 +2,10 @@
 
 Base: [Open CAD Studio v2026.51](https://github.com/HakanSeven12/OpenCADStudio/releases/tag/v2026.51), GPL-3.0-or-later.
 
+## 2026.51.3 (19/12/2026)
+
+- Botão "IR AO QCARGAS AUTOMÁTICO" na ponta direita da linha de abas: abre o site do QCargas Automático no navegador. Em janela estreita o texto diminui para "IR AO QCARGAS" e, sem espaço, o botão some.
+
 ## 2026.51.2 (17/12/2026)
 
 - Versão para Mac (chip Apple e Intel), com nome, ícone e identificador próprios. O programa do Windows não mudou.
