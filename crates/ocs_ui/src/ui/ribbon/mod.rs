@@ -272,7 +272,7 @@ const TAB_BAR_PAD_RIGHT: f32 = 6.0;
 /// The button to the QCargas Automático site at the end of the tab row, and
 /// its labels: the first that fits beside the tabs shows.
 const SITE_ID: &str = "ribbon_tab_row_site";
-const SITE_URL: &str = "https://qcargas-rcl.vercel.app/";
+const SITE_URL: &str = "https://qcargas.com/";
 const SITE_LABELS: [&str; 2] = ["IR AO QCARGAS AUTOMÁTICO", "IR AO QCARGAS"];
 const SITE_PAD: f32 = 10.0;
 
